@@ -128,6 +128,15 @@ public class DemandeTransport {
         this.dateAnnulation = quand;
     }
 
+    /** Offre acceptée : la demande est attribuée (l'avancement est ensuite porté par la mission). */
+    public void attribuer() {
+        this.statut = StatutDemande.ATTRIBUEE;
+    }
+
+    public void cloturer() {
+        this.statut = StatutDemande.CLOTUREE;
+    }
+
     public void expirer() {
         this.statut = StatutDemande.EXPIREE;
     }

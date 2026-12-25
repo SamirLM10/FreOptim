@@ -6,6 +6,7 @@ const NAVIGATION = {
   ADMIN: [
     { to: '/admin', label: 'Entreprises', end: true },
     { to: '/admin/demandes', label: 'Demandes' },
+    { to: '/admin/supervision', label: 'Supervision' },
     { to: '/admin/referentiels', label: 'Référentiels' },
     { to: '/admin/audit', label: "Journal d'audit" },
   ],
@@ -13,9 +14,14 @@ const NAVIGATION = {
     { to: '/chargeur', label: 'Mon espace', end: true },
     { to: '/chargeur/demandes/nouvelle', label: 'Nouvelle demande' },
     { to: '/chargeur/demandes', label: 'Mes demandes', end: true },
+    { to: '/chargeur/missions', label: 'Suivi' },
+    { to: '/chargeur/evaluations', label: 'Évaluations' },
   ],
   TRANSPORTEUR: [
     { to: '/transporteur', label: 'Mon espace', end: true },
+    { to: '/transporteur/demandes', label: 'Demandes compatibles' },
+    { to: '/transporteur/offres', label: 'Mes offres' },
+    { to: '/transporteur/missions', label: 'Missions' },
     { to: '/transporteur/camions', label: 'Camions' },
     { to: '/transporteur/chauffeurs', label: 'Chauffeurs' },
     { to: '/transporteur/disponibilites', label: 'Disponibilités' },

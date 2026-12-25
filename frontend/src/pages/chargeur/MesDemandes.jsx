@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../../api/client.js'
+import OffresDemande from '../../components/OffresDemande.jsx'
 import { BadgeDemande, dateFr, kg, LIBELLES_STATUT_DEMANDE } from '../../components/demandes.jsx'
 import { Alerte, Chargement, dateHeure, Vide } from '../../components/ui.jsx'
 
@@ -71,7 +72,7 @@ export default function MesDemandes() {
                       <td>{d.villeDepart.libelle} → {d.villeArrivee.libelle}</td>
                       <td className="nowrap">{dateFr(d.dateChargement)}</td>
                       <td className="nowrap">{kg(d.poidsKg)}</td>
-                      <td><BadgeDemande statut={d.statut} /></td>
+                      <td><BadgeDemande statut={d.statut} />{d.statut === 'PUBLIEE' && <div className="note">{d.nombreOffres} offre(s)</div>}</td>
                       <td>
                         <div className="actions-ligne">
                           <button type="button" className="bouton bouton-secondaire bouton-petit" onClick={() => setOuverte(ouverte === d.id ? null : d.id)}>
@@ -96,7 +97,8 @@ export default function MesDemandes() {
                             {d.statut === 'PUBLIEE' && (<><dt>Expire le</dt><dd>{dateHeure(d.dateExpiration)} (sans offre acceptée)</dd></>)}
                             {d.dateAnnulation && (<><dt>Annulée le</dt><dd>{dateHeure(d.dateAnnulation)}</dd></>)}
                           </dl>
-                          <p className="note">Les offres des transporteurs apparaîtront ici au lot des offres.</p>
+                          {d.missionId && <p><Link to={`/missions/${d.missionId}`} className="bouton bouton-secondaire bouton-petit">Suivre la mission #{d.missionId}</Link></p>}
+                          <OffresDemande demande={d} onAcceptee={(texte) => { setMessage(texte); charger() }} />
                         </td>
                       </tr>
                     )}

@@ -21,6 +21,17 @@ public class UnexpectedExceptionMapper implements ExceptionMapper<Throwable> {
             if (t instanceof ApiException api) {
                 return new ApiExceptionMapper().toResponse(api);
             }
+            // Conflit de concurrence : verrou optimiste (@Version), verrou pessimiste, ou contrainte PostgreSQL
+            // (23505 unicité, 23P01 exclusion = double réservation d'un camion).
+            boolean conflit = t instanceof jakarta.persistence.OptimisticLockException
+                    || t instanceof jakarta.persistence.PessimisticLockException
+                    || t instanceof jakarta.persistence.LockTimeoutException
+                    || (t instanceof java.sql.SQLException sql && ("23505".equals(sql.getSQLState()) || "23P01".equals(sql.getSQLState())));
+            if (conflit) {
+                LOG.log(Level.INFO, "Conflit de concurrence transformé en 409", e);
+                return Response.status(409).type(MediaType.APPLICATION_JSON_TYPE)
+                        .entity(new ErrorResponse("CONFLIT", "Opération impossible : une autre opération concurrente l'a rendue invalide. Réessayez.")).build();
+            }
         }
         LOG.log(Level.SEVERE, "Erreur interne non prévue", e);
         return Response.status(500)

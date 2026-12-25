@@ -14,6 +14,8 @@ import com.fretoptim.flotte.Disponibilite;
 import com.fretoptim.flotte.EtatCamion;
 import com.fretoptim.matching.MoteurMatching.Evaluation;
 import com.fretoptim.matching.MoteurMatching.Periode;
+import com.fretoptim.mission.Mission;
+import com.fretoptim.mission.StatutMission;
 import com.fretoptim.referentiel.TypeCamion;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
@@ -109,6 +111,21 @@ public class MatchingService {
         return resultat;
     }
 
+    /** Entreprises de transport ayant au moins un camion compatible (notification « nouvelle demande compatible »). */
+    public Set<com.fretoptim.compte.Entreprise> entreprisesCompatibles(DemandeTransport d) {
+        List<Camion> camions = em.createQuery("SELECT c FROM Camion c WHERE c.etat = :actif", Camion.class)
+                .setParameter("actif", EtatCamion.ACTIF).getResultList();
+        Set<com.fretoptim.compte.Entreprise> resultat = new java.util.LinkedHashSet<>();
+        MoteurMatching.Demande demande = versDemande(d);
+        for (Camion c : camions) {
+            if (!resultat.contains(c.getEntreprise())
+                    && MoteurMatching.evaluer(demande, versCamion(c, d), AppConfig.aujourdhui()).compatible()) {
+                resultat.add(c.getEntreprise());
+            }
+        }
+        return resultat;
+    }
+
     /** Évaluation d'un seul camion (utilisée à l'envoi d'une offre). */
     public Evaluation evaluerCamion(DemandeTransport d, Camion c) {
         return MoteurMatching.evaluer(versDemande(d), versCamion(c, d), AppConfig.aujourdhui());
@@ -153,12 +170,12 @@ public class MatchingService {
                 documents.piecesManquantesCamion(c.getId()), dispos, periodesReservees(c, demande));
     }
 
-    /**
-     * Périodes réservées par les missions non annulées du camion (RM3).
-     * La table des missions arrive avec les offres : à ce stade, aucune période n'est réservée.
-     */
-    protected List<Periode> periodesReservees(Camion c, DemandeTransport demandeEvaluee) {
-        return List.of();
+    /** Périodes réservées par les missions non annulées du camion (RM3). */
+    private List<Periode> periodesReservees(Camion c, DemandeTransport demandeEvaluee) {
+        return em.createQuery("SELECT m FROM Mission m WHERE m.camion = :c AND m.statut <> :annulee", Mission.class)
+                .setParameter("c", c).setParameter("annulee", StatutMission.ANNULEE).getResultStream()
+                .filter(m -> !m.getDemande().getId().equals(demandeEvaluee.getId()))
+                .map(m -> new Periode(m.getDateDebut(), m.getDateFin())).toList();
     }
 
     private List<Camion> camionsDe(long entrepriseId) {

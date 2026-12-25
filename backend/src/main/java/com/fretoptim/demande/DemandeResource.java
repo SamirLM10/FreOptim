@@ -7,6 +7,8 @@ import com.fretoptim.compte.Role;
 import com.fretoptim.demande.DemandeDtos.DemandeDto;
 import com.fretoptim.demande.DemandeDtos.DemandeRequest;
 import com.fretoptim.matching.MatchingService;
+import com.fretoptim.offre.OffreDtos;
+import com.fretoptim.offre.OffreService;
 import com.fretoptim.securite.Appelant;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
@@ -46,6 +48,9 @@ public class DemandeResource {
 
     @Inject
     MatchingService matching;
+
+    @Inject
+    OffreService offres;
 
     @Context
     SecurityContext securite;
@@ -91,6 +96,23 @@ public class DemandeResource {
     @Path("/{id:[0-9]+}")
     public DemandeDto detail(@PathParam("id") long id) {
         return service.maDemande(Appelant.id(securite), id);
+    }
+
+    /** POST /api/transport-requests/{id}/offers : offre d'un transporteur validé (RM1, RM2). */
+    @POST
+    @Path("/{id}/offers")
+    @RolesAllowed(Role.N_TRANSPORTEUR)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response proposer(@PathParam("id") long id, OffreDtos.OffreRequest r) {
+        return Response.status(Response.Status.CREATED).entity(offres.proposer(Appelant.id(securite), id, validator.valider(r))).build();
+    }
+
+    /** GET /api/transport-requests/{id}/offers : offres reçues (chargeur propriétaire, admin), triées par prix. */
+    @GET
+    @Path("/{id}/offers")
+    @RolesAllowed({Role.N_CHARGEUR, Role.N_ADMIN})
+    public List<OffreDtos.OffreDto> offresRecues(@PathParam("id") long id) {
+        return offres.offresDeDemande(Appelant.id(securite), id);
     }
 
     @PUT

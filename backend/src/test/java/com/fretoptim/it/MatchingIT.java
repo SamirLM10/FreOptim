@@ -42,7 +42,11 @@ class MatchingIT {
     }
 
     static long creerPlateau() {
-        Api.Reponse r = Api.post("/trucks", transporteur, FlotteIT.camionJson(FlotteIT.immatriculationUnique(), "20000")
+        return creerPlateauPour(transporteur);
+    }
+
+    static long creerPlateauPour(String jeton) {
+        Api.Reponse r = Api.post("/trucks", jeton, FlotteIT.camionJson(FlotteIT.immatriculationUnique(), "20000")
                 .replace("\"typeCamionId\":" + FlotteIT.frigorifique, "\"typeCamionId\":" + DemandeIT.plateau));
         assertEquals(201, r.status(), r.corps());
         return r.json().getJsonNumber("id").longValue();

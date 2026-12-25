@@ -56,6 +56,36 @@ public class AppConfig {
         return valeur * 1024 * 1024;
     }
 
+    /** true = envoi SMTP réel ; sinon (par défaut, « log ») aucune notification n'est envoyée, elle est journalisée. */
+    public boolean mailSmtp() {
+        return "smtp".equalsIgnoreCase(env("FRETOPTIM_MAIL_MODE", "log"));
+    }
+
+    public String smtpHost() {
+        return env("FRETOPTIM_SMTP_HOST", "localhost");
+    }
+
+    public int smtpPort() {
+        return Integer.parseInt(env("FRETOPTIM_SMTP_PORT", "587"));
+    }
+
+    public String smtpUser() {
+        return env("FRETOPTIM_SMTP_USER", "");
+    }
+
+    public String smtpPassword() {
+        return env("FRETOPTIM_SMTP_PASSWORD", "");
+    }
+
+    public String mailFrom() {
+        return env("FRETOPTIM_MAIL_FROM", "no-reply@fretoptim.local");
+    }
+
+    private static String env(String nom, String parDefaut) {
+        String v = System.getenv(nom);
+        return v == null || v.isBlank() ? parDefaut : v.trim();
+    }
+
     /** true = comptes de démonstration ENSIASD actifs (jamais en déploiement réel). */
     public boolean demoAccounts() {
         return "true".equalsIgnoreCase(System.getenv("FRETOPTIM_DEMO_ACCOUNTS"));

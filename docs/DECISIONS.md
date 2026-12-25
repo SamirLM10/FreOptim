@@ -23,6 +23,7 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 ## À confirmer (règles absentes, comportement prudent appliqué)
 
 - Pièces de cible MARCHANDISE : fournies par le chargeur ou par le transporteur ? (non utilisées dans le matching pour l'instant, LB-4)
+- Un chauffeur peut-il être affecté à deux missions dont les dates se chevauchent ? (non contrôlé, LD-2)
 
 ## Reste à confirmer par l'enseignant
 
@@ -94,6 +95,19 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | LB-2 | Pour un camion qui a plusieurs disponibilités, la disponibilité retenue est celle qui satisfait le plus de critères. |
 | LB-3 | Le transporteur ne voit le matching que pour ses camions et une demande encore ouverte aux offres ; l'admin voit tous les camions ; le chargeur ne voit pas les camions des transporteurs (il voit les offres). |
 | LB-4 | Les pièces exigées par une catégorie (cible MARCHANDISE) ne sont pas prises en compte dans le matching : qui les fournit (chargeur ou transporteur) n'est pas défini → **à confirmer**. |
+
+## Choix techniques faits pendant les lots C, D et E
+
+| # | Choix |
+|---|---|
+| LC-1 | Acceptation d'une offre : verrou pessimiste sur la demande puis sur le camion, état relu après verrou, contrôle des missions qui chevauchent, puis contraintes PostgreSQL (index unique « une offre acceptée par demande », contrainte d'exclusion `btree_gist` sur les périodes du camion). Tout conflit → HTTP 409. |
+| LC-2 | Les offres sont triées par prix croissant pour la comparaison ; la note moyenne du transporteur (évaluations reçues) est affichée. |
+| LC-3 | Les offres en attente passent NON_RETENUE quand une autre offre est acceptée, quand la demande est annulée ou quand elle expire ; les transporteurs sont notifiés. |
+| LD-1 | Changement de statut par le mauvais rôle → 403 ; transition absente de la machine à états → 409. |
+| LD-2 | Affectation du chauffeur : chauffeur de l'entreprise, VALIDE et permis non expiré ; possible tant que la mission est ATTRIBUEE. Contrôle « un chauffeur sur deux missions en même temps » non fait (règle absente → **à confirmer**). |
+| LD-3 | Incident : possible à tout statut sauf ANNULEE ; l'autre partie est notifiée. |
+| LE-1 | Carte : Leaflet + tuiles OpenStreetMap ; trajet en ligne droite (pas d'itinéraire routier) ; position simulée : départ (ATTRIBUEE/CHARGEE), interpolée entre les dates prévues (EN_TRANSIT, bornée 10–90 %), arrivée (LIVREE/CLOTUREE), toujours marquée « simulée ». |
+| LE-2 | E-mails : événement CDI traité après validation de la transaction (AFTER_SUCCESS), en arrière-plan (ManagedExecutorService), chaque envoi dans sa propre transaction ; mode `log` par défaut (aucun envoi réel, notification enregistrée dans la table `notification`, consultable par l'admin). |
 
 ## Conception validée
 

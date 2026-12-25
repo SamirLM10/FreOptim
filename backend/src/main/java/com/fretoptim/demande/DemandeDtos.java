@@ -37,10 +37,20 @@ public final class DemandeDtos {
             Instant dateAnnulation,
             /** Actions possibles pour le chargeur propriétaire (indication pour l'interface ; le serveur revérifie). */
             boolean modifiable,
-            boolean annulable
+            boolean annulable,
+            long nombreOffres,
+            Long missionId,
+            String statutMission
     ) {
+        /** Vue sans informations d'offres ni de mission (utilisée par le matching). */
         public static DemandeDto de(DemandeTransport d) {
+            return de(d, 0, null, null);
+        }
+
+        /** H16 : modifiable si PUBLIEE et sans offre ; D7/H2 : annulable si PUBLIEE ou mission encore ATTRIBUEE. */
+        public static DemandeDto de(DemandeTransport d, long nombreOffres, Long missionId, String statutMission) {
             boolean publiee = d.getStatut() == StatutDemande.PUBLIEE;
+            boolean annulable = publiee || (d.getStatut() == StatutDemande.ATTRIBUEE && "ATTRIBUEE".equals(statutMission));
             return new DemandeDto(d.getId(),
                     new Ref(d.getEntreprise().getId(), d.getEntreprise().getRaisonSociale()),
                     new Ref(d.getCategorie().getId(), d.getCategorie().getLibelle()),
@@ -51,7 +61,7 @@ public final class DemandeDtos {
                     d.getTypeCamionRequis() == null ? null
                             : new Ref(d.getTypeCamionRequis().getId(), d.getTypeCamionRequis().getLibelle()),
                     d.getContraintes(), d.getStatut().name(), d.getDatePublication(), d.getDateExpiration(),
-                    d.getDateAnnulation(), publiee, publiee);
+                    d.getDateAnnulation(), publiee && nombreOffres == 0, annulable, nombreOffres, missionId, statutMission);
         }
     }
 

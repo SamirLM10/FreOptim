@@ -10,10 +10,10 @@ Mis à jour à la fin de chaque lot. « Testé » = couvert par des tests automa
 | 3 | Référentiels (villes, types de camion, catégories) | ✅ testé | 0477bb4 |
 | 4 | Flotte (camions, chauffeurs, disponibilités) | ✅ testé | cca925d |
 | A (5) | Demandes de fret : publication (RM1), modification, annulation, expiration (RM5/D6) | ✅ testé | voir git log |
-| B | Matching par règles expliqué (C1–C6), demandes compatibles | ✅ testé (backend ; écran avec le lot C) | voir git log |
-| C | Offres, acceptation transactionnelle, mission (RM2–RM4, 409) | à faire | |
-| D | Missions, historique, incidents, évaluation (RM6) | à faire | |
-| E | Carte OSM + position simulée, e-mails (mode local) | à faire | |
+| B | Matching par règles expliqué (C1–C6), demandes compatibles | ✅ testé | voir git log |
+| C | Offres, comparaison, acceptation transactionnelle, mission (RM1–RM4, 409, concurrence) | ✅ testé | voir git log |
+| D | Missions, historique, chauffeur, annulation, incidents, évaluation (RM6) | ✅ testé | voir git log |
+| E | Carte OSM + position simulée, e-mails (mode local) | ✅ testé (mode log) ; échec SMTP : test au test général | voir git log |
 | F | Administration : statistiques, supervision, utilisateurs | à faire | |
 | G | Interface : pages de la section 9.1, cohérence, responsive | à faire | |
 | H | Sécurité : revue et corrections | à faire | |
@@ -23,3 +23,4 @@ Mis à jour à la fin de chaque lot. « Testé » = couvert par des tests automa
 ## Derniers résultats de tests
 - Lot A : 44 tests unitaires + 62 tests d'intégration réussis (base `fretoptim_test`).
 - Lot B : MoteurMatchingTest 15/15, MatchingIT 5/5.
+- Lots C–E : 71 tests unitaires + 81 tests d'intégration réussis ; scénario Playwright complet (Edge) réussi sans erreur console.

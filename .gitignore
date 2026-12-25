@@ -27,3 +27,8 @@ uploads/
 Thumbs.db
 .DS_Store
 *.log
+
+# Tests de bout en bout (Playwright)
+e2e/node_modules/
+e2e/rapport/
+e2e/resultats/
