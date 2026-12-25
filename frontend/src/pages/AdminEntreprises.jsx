@@ -195,6 +195,100 @@ function DocumentsAdmin({ entreprise: e, onMaj }) {
   )
 }
 
+/** Camions et chauffeurs d'un transporteur ; vérification des chauffeurs (identité et permis). */
+function FlotteAdmin({ entreprise: e, onMaj }) {
+  const [refus, setRefus] = useState(null)
+  const [motif, setMotif] = useState('')
+  const [envoi, setEnvoi] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  async function decider(c, action) {
+    if (action === 'reject' && !motif.trim()) {
+      setMessage({ type: 'erreur', texte: 'Le motif du refus est obligatoire.' })
+      return
+    }
+    setEnvoi(true)
+    setMessage(null)
+    try {
+      await api(`/admin/drivers/${c.id}/${action}`, { method: 'POST', body: action === 'reject' ? { motif } : undefined })
+      setRefus(null)
+      setMotif('')
+      setMessage({ type: 'succes', texte: `${c.prenom} ${c.nom} : chauffeur ${action === 'reject' ? 'refusé' : 'validé'}.` })
+      onMaj()
+    } catch (err) {
+      setMessage({ type: 'erreur', texte: err.message })
+    } finally {
+      setEnvoi(false)
+    }
+  }
+
+  return (
+    <>
+      <h3>Camions ({e.camions.length})</h3>
+      {e.camions.length === 0 ? <p className="note">Aucun camion.</p> : (
+        <div className="tableau-conteneur">
+          <table className="tableau">
+            <thead><tr><th>Immatriculation</th><th>Type</th><th>Capacité</th><th>Ville</th><th>État</th><th>Pièces manquantes</th></tr></thead>
+            <tbody>
+              {e.camions.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.immatriculation}</td><td>{c.typeCamion.libelle}</td>
+                  <td className="nowrap">{Number(c.capaciteKg).toLocaleString('fr-FR')} kg</td>
+                  <td>{c.villeActuelle.libelle}</td><td>{c.etat === 'ACTIF' ? 'Actif' : 'Indisponible'}</td>
+                  <td>{c.piecesObligatoiresManquantes.join(', ') || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h3>Chauffeurs ({e.chauffeurs.length})</h3>
+      {message && <Alerte type={message.type}>{message.texte}</Alerte>}
+      {e.chauffeurs.length === 0 ? <p className="note">Aucun chauffeur.</p> : (
+        <div className="tableau-conteneur">
+          <table className="tableau">
+            <thead><tr><th>Chauffeur</th><th>Permis</th><th>Expiration</th><th>Vérification</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              {e.chauffeurs.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.prenom} {c.nom}<div className="note">CIN {c.numeroIdentite}</div></td>
+                  <td>{c.numeroPermis}<div className="note">Catégorie {c.categoriePermis}</div></td>
+                  <td className="nowrap">{new Date(`${c.expirationPermis}T00:00:00`).toLocaleDateString('fr-FR')}
+                    {c.permisExpire && <div><span className="badge badge-refuse">Expiré</span></div>}</td>
+                  <td><BadgeStatut statut={c.statut} />{c.motif && <div className="note">Motif : {c.motif}</div>}
+                    {c.piecesObligatoiresManquantes.length > 0 && <div className="note">Pièces manquantes : {c.piecesObligatoiresManquantes.join(', ')}</div>}</td>
+                  <td>
+                    {c.statut === 'EN_ATTENTE' && (
+                      <div className="actions-ligne">
+                        <button type="button" className="bouton bouton-petit" disabled={envoi} onClick={() => decider(c, 'validate')}>Valider</button>
+                        <button type="button" className="bouton bouton-danger bouton-petit" disabled={envoi}
+                                onClick={() => { setRefus(c); setMotif(''); setMessage(null) }}>Refuser</button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {refus && (
+        <div className="encart">
+          <label className="champ">
+            <span className="champ-label">Motif du refus de {refus.prenom} {refus.nom} (obligatoire)</span>
+            <textarea rows={2} maxLength={1000} value={motif} onChange={(ev) => setMotif(ev.target.value)} autoFocus />
+          </label>
+          <div className="actions actions-droite">
+            <button type="button" className="bouton bouton-secondaire bouton-petit" onClick={() => setRefus(null)} disabled={envoi}>Annuler</button>
+            <button type="button" className="bouton bouton-danger bouton-petit" onClick={() => decider(refus, 'reject')} disabled={envoi}>Confirmer le refus du chauffeur</button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 function DetailEntreprise({ entreprise: e, onFermer, onDecision, onRecharger }) {
   const [mode, setMode] = useState(null) // null | 'valider' | 'refuser'
   const [motif, setMotif] = useState('')
@@ -251,6 +345,7 @@ function DetailEntreprise({ entreprise: e, onFermer, onDecision, onRecharger }) 
           ))}
         </ul>
         <DocumentsAdmin entreprise={e} onMaj={onRecharger} />
+        {e.type === 'TRANSPORTEUR' && <FlotteAdmin entreprise={e} onMaj={onRecharger} />}
 
         {erreur && <Alerte>{erreur}</Alerte>}
 

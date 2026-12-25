@@ -20,6 +20,7 @@ class DocumentIT {
 
     static final byte[] PDF = ("%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n")
             .getBytes(StandardCharsets.ISO_8859_1);
+    static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F', 0, 1};
     static final byte[] EXE = {'M', 'Z', (byte) 0x90, 0, 3, 0, 0, 0, 4, 0};
 
     static String admin;
@@ -155,8 +156,9 @@ class DocumentIT {
 
     @Test
     void cibleNonDisponibleALaCeStade() {
-        long typeCamion = creerType("CAMION", false);
-        Api.Reponse r = deposer(transporteur, typeCamion, "carte-grise.pdf", PDF);
+        // Les pièces de marchandise se déposeront avec les demandes de transport (lot suivant).
+        long typeMarchandise = creerType("MARCHANDISE", false);
+        Api.Reponse r = deposer(transporteur, typeMarchandise, "certificat.pdf", PDF);
         assertEquals(400, r.status());
         assertEquals("CIBLE_NON_DISPONIBLE", r.json().getString("code"));
     }

@@ -9,7 +9,12 @@ const NAVIGATION = {
     { to: '/admin/audit', label: "Journal d'audit" },
   ],
   CHARGEUR: [{ to: '/chargeur', label: 'Mon espace', end: true }],
-  TRANSPORTEUR: [{ to: '/transporteur', label: 'Mon espace', end: true }],
+  TRANSPORTEUR: [
+    { to: '/transporteur', label: 'Mon espace', end: true },
+    { to: '/transporteur/camions', label: 'Camions' },
+    { to: '/transporteur/chauffeurs', label: 'Chauffeurs' },
+    { to: '/transporteur/disponibilites', label: 'Disponibilités' },
+  ],
 }
 
 export default function Layout() {

@@ -9,6 +9,8 @@ import com.fretoptim.compte.StatutValidation;
 import com.fretoptim.compte.TransitionsValidation;
 import com.fretoptim.compte.Utilisateur;
 import com.fretoptim.document.DocumentService;
+import com.fretoptim.flotte.ChauffeurService;
+import com.fretoptim.flotte.FlotteService;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -30,6 +32,12 @@ public class ValidationEntrepriseService {
 
     @jakarta.inject.Inject
     DocumentService documents;
+
+    @jakarta.inject.Inject
+    FlotteService flotte;
+
+    @jakarta.inject.Inject
+    ChauffeurService chauffeurs;
 
     public PageDto<EntrepriseAdminDto> lister(StatutValidation statut, int page, int size) {
         int p = PageDto.page(page);
@@ -79,7 +87,8 @@ public class ValidationEntrepriseService {
     /** Vue complète : utilisateurs, documents et pièces obligatoires manquantes. */
     private EntrepriseAdminDto complet(Entreprise e) {
         return EntrepriseAdminDto.de(e, utilisateurs(e), documents.documentsEntreprise(e.getId()),
-                documents.piecesObligatoiresManquantes(e.getId()));
+                documents.piecesObligatoiresManquantes(e.getId()),
+                flotte.camionsEntreprise(e.getId()), chauffeurs.chauffeursEntreprise(e.getId()));
     }
 
     private Entreprise trouver(long id, LockModeType verrou) {

@@ -18,7 +18,7 @@ export default function EspaceEntreprise({ role }) {
   const actionBloquee = role === 'CHARGEUR' ? 'publier une demande de transport' : 'envoyer une offre'
   const prochainement = role === 'CHARGEUR'
     ? ['Publier une demande de transport', 'Comparer et accepter les offres', 'Suivre vos missions']
-    : ['Gérer vos camions et chauffeurs', 'Publier vos disponibilités', 'Consulter les demandes compatibles et proposer un prix']
+    : ['Consulter les demandes compatibles avec vos camions', 'Proposer un prix', 'Suivre vos missions']
 
   async function resoumettre() {
     setErreur(null)

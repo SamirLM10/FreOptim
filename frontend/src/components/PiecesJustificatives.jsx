@@ -6,8 +6,12 @@ import { Alerte, BadgeStatut, Chargement, Vide } from './ui.jsx'
 const TAILLE_MAX_MO = 5
 const EXTENSIONS = '.pdf,.jpg,.jpeg,.png'
 
-/** Pièces justificatives de l'entreprise connectée : liste attendue, dépôt, suivi. */
-export default function PiecesJustificatives() {
+/**
+ * Pièces justificatives attendues pour une cible et dépôt.
+ * - cible ENTREPRISE (par défaut) : pièces de l'entreprise connectée ;
+ * - cible CAMION + camionId, ou CHAUFFEUR + chauffeurId : pièces d'un camion ou d'un chauffeur.
+ */
+export default function PiecesJustificatives({ cible = 'ENTREPRISE', camionId, chauffeurId, titre = 'Mes pièces justificatives', onChange }) {
   const [types, setTypes] = useState(null)
   const [documents, setDocuments] = useState(null)
   const [erreur, setErreur] = useState(null)
@@ -16,26 +20,32 @@ export default function PiecesJustificatives() {
   const charger = useCallback(async () => {
     setErreur(null)
     try {
-      const [t, d] = await Promise.all([api('/document-types?cible=ENTREPRISE'), api('/documents')])
+      const [t, d] = await Promise.all([api(`/document-types?cible=${cible}`), api('/documents')])
       setTypes(t)
-      setDocuments(d)
+      // On ne garde que les pièces de la cible affichée.
+      setDocuments(d.filter((doc) => doc.cible === cible
+        && (cible !== 'CAMION' || doc.camionId === camionId)
+        && (cible !== 'CHAUFFEUR' || doc.chauffeurId === chauffeurId)))
     } catch (e) {
       setErreur(e.message)
     }
-  }, [])
+  }, [cible, camionId, chauffeurId])
 
   useEffect(() => {
     charger()
   }, [charger])
 
-  /** Dernier document déposé pour chaque type (la liste arrive triée du plus récent au plus ancien). */
   const dernierParType = {}
   for (const d of documents ?? []) if (!dernierParType[d.typeDocumentId]) dernierParType[d.typeDocumentId] = d
 
+  const champsCible = cible === 'CAMION' ? { camionId } : cible === 'CHAUFFEUR' ? { chauffeurId } : {}
+
   return (
-    <article className="carte">
-      <h2>Mes pièces justificatives</h2>
-      <p className="note">PDF, JPEG ou PNG, {TAILLE_MAX_MO} Mo maximum. Chaque pièce est vérifiée par un administrateur.</p>
+    <article className={cible === 'ENTREPRISE' ? 'carte' : 'encart'}>
+      <h2 className={cible === 'ENTREPRISE' ? '' : 'titre-encart'}>{titre}</h2>
+      {cible === 'ENTREPRISE' && (
+        <p className="note">PDF, JPEG ou PNG, {TAILLE_MAX_MO} Mo maximum. Chaque pièce est vérifiée par un administrateur.</p>
+      )}
       {erreur && <Alerte titre="Chargement impossible">{erreur}</Alerte>}
       {message && <Alerte type={message.type}>{message.texte}</Alerte>}
       {!erreur && (types === null || documents === null) && <Chargement />}
@@ -47,8 +57,8 @@ export default function PiecesJustificatives() {
       {types && types.length > 0 && (
         <ul className="liste-pieces">
           {types.map((t) => (
-            <LignePiece key={t.id} type={t} dernier={dernierParType[t.id]}
-                        onDepose={(nom) => { setMessage({ type: 'succes', texte: `${nom} déposé : en attente de vérification.` }); charger() }}
+            <LignePiece key={t.id} type={t} dernier={dernierParType[t.id]} champsCible={champsCible}
+                        onDepose={(nom) => { setMessage({ type: 'succes', texte: `${nom} déposé : en attente de vérification.` }); charger(); onChange?.() }}
                         onErreur={(texte) => setMessage({ type: 'erreur', texte })} />
           ))}
         </ul>
@@ -64,7 +74,7 @@ export default function PiecesJustificatives() {
   )
 }
 
-function LignePiece({ type, dernier, onDepose, onErreur }) {
+function LignePiece({ type, dernier, champsCible, onDepose, onErreur }) {
   const champ = useRef(null)
   const [envoi, setEnvoi] = useState(false)
 
@@ -78,6 +88,7 @@ function LignePiece({ type, dernier, onDepose, onErreur }) {
     }
     const formulaire = new FormData()
     formulaire.append('typeDocumentId', type.id)
+    for (const [cle, valeur] of Object.entries(champsCible)) formulaire.append(cle, valeur)
     formulaire.append('fichier', fichier)
     setEnvoi(true)
     try {

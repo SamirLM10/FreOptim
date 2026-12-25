@@ -163,6 +163,10 @@ legend { font-weight: 600; margin-bottom: 10px; }
 .cases { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .badge-inactif { background: #eceff3; color: var(--attenue); }
 
+/* --- Flotte (lot 4) --- */
+.titre-encart { font-size: 1.05rem; margin: 0 0 8px; }
+.encart + .encart, .tableau-conteneur + .encart { margin-top: 16px; }
+
 /* --- Pages d'erreur --- */
 .page-erreur { text-align: center; padding: 48px 16px; }
 

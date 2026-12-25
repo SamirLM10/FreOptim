@@ -7,8 +7,8 @@ public enum CibleDocument {
     CAMION,
     MARCHANDISE;
 
-    /** Cibles pour lesquelles un dépôt est possible à ce stade (les autres arrivent avec la flotte et les demandes). */
+    /** Cibles pour lesquelles un dépôt est possible à ce stade (MARCHANDISE arrive avec les demandes). */
     public boolean depotDisponible() {
-        return this == ENTREPRISE;
+        return this != MARCHANDISE;
     }
 }

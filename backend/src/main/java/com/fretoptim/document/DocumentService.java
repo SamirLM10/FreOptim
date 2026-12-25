@@ -6,6 +6,8 @@ import com.fretoptim.compte.Role;
 import com.fretoptim.compte.StatutValidation;
 import com.fretoptim.compte.TransitionsValidation;
 import com.fretoptim.compte.Utilisateur;
+import com.fretoptim.flotte.Camion;
+import com.fretoptim.flotte.Chauffeur;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -38,7 +40,8 @@ public class DocumentService {
      * Dépôt d'une pièce pour l'entreprise de l'utilisateur. Le contenu a déjà été lu avec une limite de taille.
      * Une entreprise peut déposer avant d'être validée (c'est justement ce qui permet de la valider).
      */
-    public DocumentDto deposer(long utilisateurId, Long typeDocumentId, String nomFichier, byte[] contenu) {
+    public DocumentDto deposer(long utilisateurId, Long typeDocumentId, Long camionId, Long chauffeurId,
+                               String nomFichier, byte[] contenu) {
         Utilisateur u = utilisateur(utilisateurId);
         if (u.getEntreprise() == null) {
             throw ApiException.forbidden("ENTREPRISE_REQUISE", "Action réservée aux entreprises chargeurs ou transporteurs.");
@@ -54,6 +57,35 @@ public class DocumentService {
             throw ApiException.badRequest("CIBLE_NON_DISPONIBLE",
                     "Les pièces de type " + type.getCible() + " se déposeront depuis la fiche concernée (prochains lots).");
         }
+        Camion camion = null;
+        Chauffeur chauffeur = null;
+        long entrepriseId = u.getEntreprise().getId();
+        switch (type.getCible()) {
+            case ENTREPRISE -> {
+                if (camionId != null || chauffeurId != null) {
+                    throw ApiException.badRequest("CIBLE_INCOHERENTE", "Une pièce d'entreprise ne concerne ni un camion ni un chauffeur.");
+                }
+            }
+            case CAMION -> {
+                if (camionId == null || chauffeurId != null) {
+                    throw ApiException.badRequest("CAMION_REQUIS", "Indiquer le camion concerné par cette pièce.");
+                }
+                camion = em.find(Camion.class, camionId);
+                if (camion == null || !camion.getEntreprise().getId().equals(entrepriseId)) {
+                    throw ApiException.notFound("Camion introuvable.");
+                }
+            }
+            case CHAUFFEUR -> {
+                if (chauffeurId == null || camionId != null) {
+                    throw ApiException.badRequest("CHAUFFEUR_REQUIS", "Indiquer le chauffeur concerné par cette pièce.");
+                }
+                chauffeur = em.find(Chauffeur.class, chauffeurId);
+                if (chauffeur == null || !chauffeur.getEntreprise().getId().equals(entrepriseId)) {
+                    throw ApiException.notFound("Chauffeur introuvable.");
+                }
+            }
+            default -> throw ApiException.badRequest("CIBLE_NON_DISPONIBLE", "Cible non disponible.");
+        }
         if (contenu == null || contenu.length == 0) {
             throw ApiException.badRequest("FICHIER_VIDE", "Le fichier est vide.");
         }
@@ -63,10 +95,13 @@ public class DocumentService {
 
         String nomStockage = stockage.enregistrer(contenu);
         Document d = new Document(type, u.getEntreprise(), u, nom, nomStockage, mime, contenu.length);
+        d.concerner(camion, chauffeur);
         em.persist(d);
         em.flush();
+        String concerne = camion != null ? " — camion " + camion.getImmatriculation()
+                : chauffeur != null ? " — chauffeur " + chauffeur.getNomComplet() : "";
         audit.enregistrer(u, "DEPOT_DOCUMENT", "DOCUMENT", d.getId(),
-                type.getLibelle() + " : " + nom + " (" + contenu.length + " octets)");
+                type.getLibelle() + concerne + " : " + nom + " (" + contenu.length + " octets)");
         return DocumentDto.de(d);
     }
 
@@ -90,11 +125,25 @@ public class DocumentService {
      * aucune règle n'impose ces pièces pour valider une entreprise tant qu'elle n'est pas confirmée.
      */
     public List<String> piecesObligatoiresManquantes(long entrepriseId) {
+        return manquantes(CibleDocument.ENTREPRISE, "d.entreprise.id", entrepriseId);
+    }
+
+    /** Pièces CAMION obligatoires sans document validé pour ce camion (utile au matching, critère C6). */
+    public List<String> piecesManquantesCamion(long camionId) {
+        return manquantes(CibleDocument.CAMION, "d.camion.id", camionId);
+    }
+
+    /** Pièces CHAUFFEUR obligatoires sans document validé pour ce chauffeur. */
+    public List<String> piecesManquantesChauffeur(long chauffeurId) {
+        return manquantes(CibleDocument.CHAUFFEUR, "d.chauffeur.id", chauffeurId);
+    }
+
+    private List<String> manquantes(CibleDocument cible, String champ, long id) {
         return em.createQuery("SELECT t.libelle FROM TypeDocument t WHERE t.actif = true AND t.obligatoire = true"
                         + " AND t.cible = :cible AND NOT EXISTS (SELECT d FROM Document d WHERE d.type = t"
-                        + " AND d.entreprise.id = :e AND d.statut = :valide) ORDER BY t.libelle", String.class)
-                .setParameter("cible", CibleDocument.ENTREPRISE)
-                .setParameter("e", entrepriseId)
+                        + " AND " + champ + " = :id AND d.statut = :valide) ORDER BY t.libelle", String.class)
+                .setParameter("cible", cible)
+                .setParameter("id", id)
                 .setParameter("valide", StatutValidation.VALIDE)
                 .getResultList();
     }

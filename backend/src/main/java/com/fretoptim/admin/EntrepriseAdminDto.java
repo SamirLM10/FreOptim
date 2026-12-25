@@ -3,6 +3,7 @@ package com.fretoptim.admin;
 import com.fretoptim.compte.Entreprise;
 import com.fretoptim.compte.Utilisateur;
 import com.fretoptim.document.DocumentDto;
+import com.fretoptim.flotte.FlotteDtos;
 
 import java.time.Instant;
 import java.util.List;
@@ -25,7 +26,9 @@ public record EntrepriseAdminDto(
         List<UtilisateurResume> utilisateurs,
         List<DocumentDto> documents,
         /** Pièces ENTREPRISE obligatoires sans document validé (information, pas une règle bloquante). */
-        List<String> piecesObligatoiresManquantes
+        List<String> piecesObligatoiresManquantes,
+        List<FlotteDtos.CamionDto> camions,
+        List<FlotteDtos.ChauffeurDto> chauffeurs
 ) {
 
     public record UtilisateurResume(Long id, String email, String nomComplet, String role, boolean actif) {
@@ -33,11 +36,12 @@ public record EntrepriseAdminDto(
 
     /** Vue de liste (sans utilisateurs ni documents). */
     static EntrepriseAdminDto resume(Entreprise e) {
-        return de(e, List.of(), List.of(), List.of());
+        return de(e, List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     static EntrepriseAdminDto de(Entreprise e, List<Utilisateur> utilisateurs, List<DocumentDto> documents,
-                                 List<String> piecesManquantes) {
+                                 List<String> piecesManquantes, List<FlotteDtos.CamionDto> camions,
+                                 List<FlotteDtos.ChauffeurDto> chauffeurs) {
         return new EntrepriseAdminDto(
                 e.getId(), e.getRaisonSociale(), e.getNumeroRC(), e.getTelephone(), e.getEmail(), e.getAdresse(),
                 e.getVille().getNom(), e.getType().name(), e.getStatut().name(), e.getMotifRefus(),
@@ -47,6 +51,8 @@ public record EntrepriseAdminDto(
                         .map(u -> new UtilisateurResume(u.getId(), u.getEmail(), u.getNomComplet(), u.getRole().name(), u.isActif()))
                         .toList(),
                 documents,
-                piecesManquantes);
+                piecesManquantes,
+                camions,
+                chauffeurs);
     }
 }

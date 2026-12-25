@@ -14,6 +14,14 @@ public class AppConfig {
 
     /** Durée de validité d'un jeton de connexion (hypothèse H9 validée). */
     public static final Duration DUREE_JETON = Duration.ofHours(8);
+
+    /** Fuseau horaire métier (décision D6). */
+    public static final java.time.ZoneId ZONE_METIER = java.time.ZoneId.of("Africa/Casablanca");
+
+    /** Date du jour au fuseau métier. */
+    public static java.time.LocalDate aujourdhui() {
+        return java.time.LocalDate.now(ZONE_METIER);
+    }
     private static final int TAILLE_MIN_SECRET = 32;
 
     public byte[] jwtSecret() {

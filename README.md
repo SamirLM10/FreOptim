@@ -8,7 +8,7 @@ Mini-projet Jakarta EE – ENSIASD, 2026–2027.
 - Base : **PostgreSQL 19**.
 - Installation et lancement **en local, sans Docker**.
 
-> État actuel : **lot 3** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables, référentiels (villes, types de camion, catégories de marchandises). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
+> État actuel : **lot 4** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables, référentiels, flotte des transporteurs (camions, chauffeurs vérifiés par l'admin, disponibilités). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
 
 ## Documentation
 | Fichier | Contenu |
@@ -104,6 +104,13 @@ powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1     #
 | GET / POST | `/api/admin/document-types` | ADMIN |
 | PUT | `/api/admin/document-types/{id}` | ADMIN |
 | POST | `/api/admin/documents/{id}/validate` · `/reject` (corps `{"motif": "..."}`) | ADMIN |
+
+| GET / POST | `/api/trucks` · GET / PUT `/api/trucks/{id}` | TRANSPORTEUR (ses camions) |
+| GET / POST | `/api/drivers` · GET / PUT `/api/drivers/{id}` | TRANSPORTEUR (ses chauffeurs) |
+| GET / POST | `/api/availabilities` · PUT / DELETE `/api/availabilities/{id}` | TRANSPORTEUR (ses disponibilités) |
+| POST | `/api/admin/drivers/{id}/validate` · `/reject` (corps `{"motif": "..."}`) | ADMIN |
+
+Pour une pièce de camion ou de chauffeur, `POST /api/documents` reçoit aussi `camionId` ou `chauffeurId`.
 
 Les fichiers déposés sont stockés dans `FRETOPTIM_UPLOAD_DIR` (hors du dépôt Git), sous un nom aléatoire.
 

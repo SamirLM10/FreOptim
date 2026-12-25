@@ -11,6 +11,9 @@ import EspaceEntreprise from './pages/EspaceEntreprise.jsx'
 import AdminEntreprises from './pages/AdminEntreprises.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
 import AdminReferentiels from './pages/AdminReferentiels.jsx'
+import Camions from './pages/transporteur/Camions.jsx'
+import Chauffeurs from './pages/transporteur/Chauffeurs.jsx'
+import Disponibilites from './pages/transporteur/Disponibilites.jsx'
 import { AccesInterdit, PageIntrouvable } from './pages/Erreurs.jsx'
 import HealthPage from './HealthPage.jsx'
 import './styles.css'
@@ -28,6 +31,12 @@ createRoot(document.getElementById('root')).render(
               <RouteProtegee roles={['CHARGEUR']}><EspaceEntreprise role="CHARGEUR" /></RouteProtegee>} />
             <Route path="/transporteur" element={
               <RouteProtegee roles={['TRANSPORTEUR']}><EspaceEntreprise role="TRANSPORTEUR" /></RouteProtegee>} />
+            <Route path="/transporteur/camions" element={
+              <RouteProtegee roles={['TRANSPORTEUR']}><Camions /></RouteProtegee>} />
+            <Route path="/transporteur/chauffeurs" element={
+              <RouteProtegee roles={['TRANSPORTEUR']}><Chauffeurs /></RouteProtegee>} />
+            <Route path="/transporteur/disponibilites" element={
+              <RouteProtegee roles={['TRANSPORTEUR']}><Disponibilites /></RouteProtegee>} />
             <Route path="/admin" element={
               <RouteProtegee roles={['ADMIN']}><AdminEntreprises /></RouteProtegee>} />
             <Route path="/admin/referentiels" element={

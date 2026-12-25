@@ -16,7 +16,13 @@ public record DocumentDto(
         String deposant,
         Instant dateDecision,
         String validateur,
-        String motif
+        String motif,
+        /** Ce que concerne la pièce : ENTREPRISE, CAMION ou CHAUFFEUR. */
+        String cible,
+        Long camionId,
+        String camionImmatriculation,
+        Long chauffeurId,
+        String chauffeurNom
 ) {
 
     static DocumentDto de(Document d) {
@@ -25,6 +31,11 @@ public record DocumentDto(
                 d.getDeposant() == null ? null : d.getDeposant().getEmail(),
                 d.getDateDecision(),
                 d.getValidateur() == null ? null : d.getValidateur().getEmail(),
-                d.getMotif());
+                d.getMotif(),
+                d.getType().getCible().name(),
+                d.getCamion() == null ? null : d.getCamion().getId(),
+                d.getCamion() == null ? null : d.getCamion().getImmatriculation(),
+                d.getChauffeur() == null ? null : d.getChauffeur().getId(),
+                d.getChauffeur() == null ? null : d.getChauffeur().getNomComplet());
     }
 }

@@ -40,19 +40,22 @@ public class DocumentResource {
     SecurityContext securite;
 
     /**
-     * POST /api/documents (multipart/form-data) : champs « typeDocumentId » et « fichier ».
+     * POST /api/documents (multipart/form-data) : champs « typeDocumentId », « fichier » et, selon la cible
+     * de la pièce, « camionId » ou « chauffeurId ».
      * PDF, JPEG ou PNG, taille limitée (FRETOPTIM_UPLOAD_MAX_MB). 201 + document EN_ATTENTE.
      */
     @POST
     @RolesAllowed({Role.N_CHARGEUR, Role.N_TRANSPORTEUR})
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Response deposer(@FormParam("typeDocumentId") String typeDocumentId,
+                            @FormParam("camionId") String camionId,
+                            @FormParam("chauffeurId") String chauffeurId,
                             @FormParam("fichier") EntityPart fichier) {
         if (fichier == null) {
             throw ApiException.badRequest("FICHIER_REQUIS", "Le fichier est obligatoire (champ « fichier »).");
         }
         byte[] contenu = LectureLimitee.lire(fichier.getContent(), config.uploadMaxOctets());
-        DocumentDto d = documents.deposer(Appelant.id(securite), id(typeDocumentId),
+        DocumentDto d = documents.deposer(Appelant.id(securite), id(typeDocumentId), id(camionId), id(chauffeurId),
                 fichier.getFileName().orElse(null), contenu);
         return Response.status(Response.Status.CREATED).entity(d).build();
     }
@@ -92,7 +95,7 @@ public class DocumentResource {
         try {
             return Long.valueOf(valeur.trim());
         } catch (NumberFormatException e) {
-            throw ApiException.badRequest("TYPE_DOCUMENT_INCONNU", "Type de pièce invalide.");
+            throw ApiException.badRequest("IDENTIFIANT_INVALIDE", "Identifiant invalide : " + valeur);
         }
     }
 

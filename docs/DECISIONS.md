@@ -61,6 +61,17 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | L3-4 | Données de démonstration limitées aux 3 exemples du tableau de la section 4 du cahier (tomates → frigorifique, verre → plateau « à valider », moutons → véhicule pour animaux). |
 | L3-5 | Une pièce exigée par une catégorie doit être un type de pièce de cible MARCHANDISE. |
 
+## Choix techniques faits pendant le lot 4 (à refuser si besoin)
+
+| # | Choix |
+|---|---|
+| L4-1 | Immatriculation unique sur toute la plateforme, normalisée (majuscules, espaces autour des tirets retirés). Numéro de permis unique par entreprise. |
+| L4-2 | Disponibilité : date de fin ≥ date de début, date de fin non passée, capacité disponible ≤ capacité du camion, camion à l'état ACTIF. Les disponibilités d'un même camion peuvent se chevaucher (aucune règle du cahier ne l'interdit). |
+| L4-3 | Une disponibilité peut être supprimée par son transporteur ; un camion ne l'est jamais (il passe INDISPONIBLE). |
+| L4-4 | Si l'identité ou le permis d'un chauffeur déjà vérifié sont modifiés, il repasse EN_ATTENTE (nouvelle vérification par l'admin). |
+| L4-5 | Un permis expiré est signalé mais n'empêche pas l'enregistrement ; aucun contrôle automatique « catégorie de permis ↔ type de camion » tant que la règle n'est pas définie (H7). |
+| L4-6 | La flotte peut être gérée avant la validation de l'entreprise (RM1 ne concerne que les demandes et les offres). |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

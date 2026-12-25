@@ -3,6 +3,8 @@ package com.fretoptim.document;
 import com.fretoptim.compte.Entreprise;
 import com.fretoptim.compte.StatutValidation;
 import com.fretoptim.compte.Utilisateur;
+import com.fretoptim.flotte.Camion;
+import com.fretoptim.flotte.Chauffeur;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -36,6 +38,16 @@ public class Document {
     private Entreprise entreprise;
 
     /** Nom d'origine, uniquement pour l'affichage et le téléchargement (jamais utilisé comme chemin). */
+    /** Camion concerné (pièce de cible CAMION), sinon null. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "camion_id", updatable = false)
+    private Camion camion;
+
+    /** Chauffeur concerné (pièce de cible CHAUFFEUR), sinon null. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "chauffeur_id", updatable = false)
+    private Chauffeur chauffeur;
+
     @Column(name = "nom_original", nullable = false, length = 255)
     private String nomOriginal;
 
@@ -86,6 +98,20 @@ public class Document {
         this.nomStockage = nomStockage;
         this.typeMime = typeMime;
         this.tailleOctets = tailleOctets;
+    }
+
+    /** Rattache la pièce à un camion ou à un chauffeur (au plus un des deux). */
+    public void concerner(Camion camion, Chauffeur chauffeur) {
+        this.camion = camion;
+        this.chauffeur = chauffeur;
+    }
+
+    public Camion getCamion() {
+        return camion;
+    }
+
+    public Chauffeur getChauffeur() {
+        return chauffeur;
     }
 
     public void valider(Utilisateur admin, Instant quand) {

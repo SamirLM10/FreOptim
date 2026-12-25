@@ -46,7 +46,11 @@ export function TableauDocuments({ documents, actions, onErreur }) {
         <tbody>
           {documents.map((d) => (
             <tr key={d.id}>
-              <td>{d.typeLibelle}</td>
+              <td>
+                {d.typeLibelle}
+                {d.camionImmatriculation && <div className="note">Camion {d.camionImmatriculation}</div>}
+                {d.chauffeurNom && <div className="note">Chauffeur {d.chauffeurNom}</div>}
+              </td>
               <td>
                 {d.nomOriginal}
                 <span className="note"> · {taille(d.tailleOctets)}</span>
