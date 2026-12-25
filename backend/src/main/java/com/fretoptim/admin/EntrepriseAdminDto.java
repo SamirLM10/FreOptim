@@ -2,6 +2,7 @@ package com.fretoptim.admin;
 
 import com.fretoptim.compte.Entreprise;
 import com.fretoptim.compte.Utilisateur;
+import com.fretoptim.document.DocumentDto;
 
 import java.time.Instant;
 import java.util.List;
@@ -21,13 +22,22 @@ public record EntrepriseAdminDto(
         Instant dateCreation,
         Instant dateDecision,
         String validateur,
-        List<UtilisateurResume> utilisateurs
+        List<UtilisateurResume> utilisateurs,
+        List<DocumentDto> documents,
+        /** Pièces ENTREPRISE obligatoires sans document validé (information, pas une règle bloquante). */
+        List<String> piecesObligatoiresManquantes
 ) {
 
     public record UtilisateurResume(Long id, String email, String nomComplet, String role, boolean actif) {
     }
 
-    static EntrepriseAdminDto de(Entreprise e, List<Utilisateur> utilisateurs) {
+    /** Vue de liste (sans utilisateurs ni documents). */
+    static EntrepriseAdminDto resume(Entreprise e) {
+        return de(e, List.of(), List.of(), List.of());
+    }
+
+    static EntrepriseAdminDto de(Entreprise e, List<Utilisateur> utilisateurs, List<DocumentDto> documents,
+                                 List<String> piecesManquantes) {
         return new EntrepriseAdminDto(
                 e.getId(), e.getRaisonSociale(), e.getNumeroRC(), e.getTelephone(), e.getEmail(), e.getAdresse(),
                 e.getVille().getNom(), e.getType().name(), e.getStatut().name(), e.getMotifRefus(),
@@ -35,6 +45,8 @@ public record EntrepriseAdminDto(
                 e.getValidateur() == null ? null : e.getValidateur().getEmail(),
                 utilisateurs.stream()
                         .map(u -> new UtilisateurResume(u.getId(), u.getEmail(), u.getNomComplet(), u.getRole().name(), u.isActif()))
-                        .toList());
+                        .toList(),
+                documents,
+                piecesManquantes);
     }
 }

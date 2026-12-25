@@ -7,13 +7,8 @@ import com.fretoptim.compte.StatutValidation;
 import com.fretoptim.securite.Appelant;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
+import com.fretoptim.common.MotifJson;
 import jakarta.inject.Inject;
-import jakarta.json.Json;
-import jakarta.json.JsonException;
-import jakarta.json.JsonReader;
-import jakarta.json.JsonString;
-import jakarta.json.JsonValue;
-import java.io.StringReader;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -65,19 +60,7 @@ public class AdminEntrepriseResource {
     @POST
     @Path("/{id}/reject")
     public EntrepriseAdminDto refuser(@PathParam("id") long id, String corps) {
-        return service.refuser(id, Appelant.id(securite), motif(corps));
-    }
-
-    private static String motif(String corps) {
-        if (corps == null || corps.isBlank()) {
-            return null;
-        }
-        try (JsonReader reader = Json.createReader(new StringReader(corps))) {
-            JsonValue valeur = reader.readObject().get("motif");
-            return valeur instanceof JsonString s ? s.getString() : null;
-        } catch (JsonException | IllegalStateException e) {
-            throw ApiException.badRequest("JSON_INVALIDE", "Le corps doit être de la forme {\"motif\": \"...\"}.");
-        }
+        return service.refuser(id, Appelant.id(securite), MotifJson.lire(corps));
     }
 
     private static StatutValidation statut(String valeur) {

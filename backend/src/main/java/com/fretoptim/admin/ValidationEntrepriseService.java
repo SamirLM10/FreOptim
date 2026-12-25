@@ -8,6 +8,7 @@ import com.fretoptim.compte.Role;
 import com.fretoptim.compte.StatutValidation;
 import com.fretoptim.compte.TransitionsValidation;
 import com.fretoptim.compte.Utilisateur;
+import com.fretoptim.document.DocumentService;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -27,6 +28,9 @@ public class ValidationEntrepriseService {
     @jakarta.inject.Inject
     JournalAuditService audit;
 
+    @jakarta.inject.Inject
+    DocumentService documents;
+
     public PageDto<EntrepriseAdminDto> lister(StatutValidation statut, int page, int size) {
         int p = PageDto.page(page);
         int s = PageDto.size(size);
@@ -41,14 +45,14 @@ public class ValidationEntrepriseService {
             c.setParameter("statut", statut);
         }
         List<EntrepriseAdminDto> items = q.setFirstResult(p * s).setMaxResults(s).getResultStream()
-                .map(e -> EntrepriseAdminDto.de(e, List.of()))
+                .map(EntrepriseAdminDto::resume)
                 .toList();
         return new PageDto<>(items, c.getSingleResult(), p, s);
     }
 
     public EntrepriseAdminDto detail(long id) {
         Entreprise e = trouver(id, LockModeType.NONE);
-        return EntrepriseAdminDto.de(e, utilisateurs(e));
+        return complet(e);
     }
 
     public EntrepriseAdminDto valider(long entrepriseId, long adminId) {
@@ -58,7 +62,7 @@ public class ValidationEntrepriseService {
         e.valider(admin, Instant.now());
         audit.enregistrer(admin, "VALIDATION_ENTREPRISE", "ENTREPRISE", e.getId(),
                 "Entreprise validée : " + e.getRaisonSociale());
-        return EntrepriseAdminDto.de(e, utilisateurs(e));
+        return complet(e);
     }
 
     public EntrepriseAdminDto refuser(long entrepriseId, long adminId, String motifBrut) {
@@ -69,7 +73,13 @@ public class ValidationEntrepriseService {
         e.refuser(admin, motif, Instant.now());
         audit.enregistrer(admin, "REFUS_ENTREPRISE", "ENTREPRISE", e.getId(),
                 "Entreprise refusée : " + e.getRaisonSociale() + " — motif : " + motif);
-        return EntrepriseAdminDto.de(e, utilisateurs(e));
+        return complet(e);
+    }
+
+    /** Vue complète : utilisateurs, documents et pièces obligatoires manquantes. */
+    private EntrepriseAdminDto complet(Entreprise e) {
+        return EntrepriseAdminDto.de(e, utilisateurs(e), documents.documentsEntreprise(e.getId()),
+                documents.piecesObligatoiresManquantes(e.getId()));
     }
 
     private Entreprise trouver(long id, LockModeType verrou) {

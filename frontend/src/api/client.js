@@ -27,27 +27,50 @@ export function definirSurSessionExpiree(callback) {
   surSessionExpiree = callback
 }
 
-export async function api(chemin, { method = 'GET', body } = {}) {
+async function envoyer(chemin, method, body) {
   const headers = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const estFormulaire = body instanceof FormData
+  // Pour un FormData, le navigateur fixe lui-même Content-Type (multipart avec frontière).
+  if (body !== undefined && !estFormulaire) headers['Content-Type'] = 'application/json'
   if (jetonCourant) headers.Authorization = `Bearer ${jetonCourant}`
-
-  let reponse
   try {
-    reponse = await fetch(`/api${chemin}`, {
+    return await fetch(`/api${chemin}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : estFormulaire ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'RESEAU', 'Serveur injoignable. Vérifiez votre connexion ou réessayez plus tard.')
   }
+}
 
+/** Télécharge un fichier protégé (le jeton est envoyé) et l'ouvre dans la boîte « Enregistrer sous ». */
+export async function telecharger(chemin, nomParDefaut = 'document') {
+  const reponse = await envoyer(chemin, 'GET')
+  if (!reponse.ok) await erreurDe(reponse)
+  const blob = await reponse.blob()
+  const url = URL.createObjectURL(blob)
+  const lien = document.createElement('a')
+  lien.href = url
+  lien.download = nomParDefaut
+  document.body.appendChild(lien)
+  lien.click()
+  lien.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+export async function api(chemin, { method = 'GET', body } = {}) {
+  const reponse = await envoyer(chemin, method, body)
   if (reponse.status === 204) return null
+  if (!reponse.ok) await erreurDe(reponse)
+  const estJson = (reponse.headers.get('content-type') || '').includes('application/json')
+  return estJson ? reponse.json().catch(() => null) : null
+}
+
+/** Convertit une réponse en erreur ApiError (toujours lève une exception). */
+async function erreurDe(reponse) {
   const estJson = (reponse.headers.get('content-type') || '').includes('application/json')
   const donnees = estJson ? await reponse.json().catch(() => null) : null
-
-  if (reponse.ok) return donnees
 
   if (reponse.status === 401 && jetonCourant) surSessionExpiree()
   if (donnees?.code) throw new ApiError(reponse.status, donnees.code, donnees.message, donnees.details || [])

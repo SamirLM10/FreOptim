@@ -25,6 +25,29 @@ public class AppConfig {
         return secret.getBytes(StandardCharsets.UTF_8);
     }
 
+    /** Dossier des pièces justificatives, hors du WAR et du dépôt Git (FRETOPTIM_UPLOAD_DIR). */
+    public java.nio.file.Path uploadDir() {
+        String dir = System.getenv("FRETOPTIM_UPLOAD_DIR");
+        if (dir == null || dir.isBlank()) {
+            throw new IllegalStateException("FRETOPTIM_UPLOAD_DIR n'est pas défini");
+        }
+        return java.nio.file.Path.of(dir).toAbsolutePath().normalize();
+    }
+
+    /** Taille maximale d'un fichier déposé (FRETOPTIM_UPLOAD_MAX_MB, 5 Mo par défaut — hypothèse H18). */
+    public long uploadMaxOctets() {
+        String mo = System.getenv("FRETOPTIM_UPLOAD_MAX_MB");
+        long valeur = 5;
+        if (mo != null && !mo.isBlank()) {
+            try {
+                valeur = Long.parseLong(mo.trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalStateException("FRETOPTIM_UPLOAD_MAX_MB doit être un nombre entier de Mo");
+            }
+        }
+        return valeur * 1024 * 1024;
+    }
+
     /** true = comptes de démonstration ENSIASD actifs (jamais en déploiement réel). */
     public boolean demoAccounts() {
         return "true".equalsIgnoreCase(System.getenv("FRETOPTIM_DEMO_ACCOUNTS"));

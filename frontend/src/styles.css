@@ -141,7 +141,22 @@ legend { font-weight: 600; margin-bottom: 10px; }
 
 /* --- Modale --- */
 .modale-fond { position: fixed; inset: 0; background: rgba(16, 24, 40, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-.modale { background: var(--surface); border-radius: 12px; padding: 24px; width: min(620px, 100%); max-height: 90vh; overflow: auto; }
+.modale { background: var(--surface); border-radius: 12px; padding: 24px; width: min(980px, 100%); max-height: 90vh; overflow: auto; }
+.modale .tableau { font-size: 0.88rem; }
+.modale .tableau td, .modale .tableau th { padding: 8px 10px; }
+
+/* --- Pièces justificatives (lot 2) --- */
+.espace-haut { margin-top: 16px; }
+.liste-pieces { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.piece { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--bordure); border-radius: 8px; }
+.badge-obligatoire { background: var(--info-bg); color: var(--info-texte); margin-left: 8px; }
+.actions-ligne { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.encart { border: 1px solid var(--bordure); border-radius: 8px; padding: 12px; margin-top: 12px; background: #fafbfd; }
+.formulaire-ligne { margin: 16px 0; }
+.formulaire-ligne h2 { margin: 0; }
+.case { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.ligne-inactive td { color: var(--attenue); }
+.alerte p { margin: 4px 0; }
 
 /* --- Pages d'erreur --- */
 .page-erreur { text-align: center; padding: 48px 16px; }

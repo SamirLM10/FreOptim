@@ -10,6 +10,7 @@ import Inscription from './pages/Inscription.jsx'
 import EspaceEntreprise from './pages/EspaceEntreprise.jsx'
 import AdminEntreprises from './pages/AdminEntreprises.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
+import AdminTypesDocuments from './pages/AdminTypesDocuments.jsx'
 import { AccesInterdit, PageIntrouvable } from './pages/Erreurs.jsx'
 import HealthPage from './HealthPage.jsx'
 import './styles.css'
@@ -29,6 +30,8 @@ createRoot(document.getElementById('root')).render(
               <RouteProtegee roles={['TRANSPORTEUR']}><EspaceEntreprise role="TRANSPORTEUR" /></RouteProtegee>} />
             <Route path="/admin" element={
               <RouteProtegee roles={['ADMIN']}><AdminEntreprises /></RouteProtegee>} />
+            <Route path="/admin/types-pieces" element={
+              <RouteProtegee roles={['ADMIN']}><AdminTypesDocuments /></RouteProtegee>} />
             <Route path="/admin/audit" element={
               <RouteProtegee roles={['ADMIN']}><AdminAudit /></RouteProtegee>} />
             <Route path="/acces-interdit" element={<AccesInterdit />} />

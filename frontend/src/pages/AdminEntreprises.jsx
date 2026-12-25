@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api/client.js'
+import { TableauDocuments } from '../components/documents.jsx'
 import { Alerte, BadgeStatut, Chargement, dateHeure, LIBELLES_ROLE, Vide } from '../components/ui.jsx'
 
 const ONGLETS = [
@@ -116,13 +117,85 @@ export default function AdminEntreprises() {
       )}
 
       {selection && (
-        <DetailEntreprise entreprise={selection} onFermer={() => setSelection(null)} onDecision={apresDecision} />
+        <DetailEntreprise entreprise={selection} onFermer={() => setSelection(null)} onDecision={apresDecision}
+                          onRecharger={() => ouvrir(selection.id)} />
       )}
     </section>
   )
 }
 
-function DetailEntreprise({ entreprise: e, onFermer, onDecision }) {
+/** Pièces déposées par l'entreprise : téléchargement et décision (valider / refuser avec motif). */
+function DocumentsAdmin({ entreprise: e, onMaj }) {
+  const [refus, setRefus] = useState(null) // document en cours de refus
+  const [motif, setMotif] = useState('')
+  const [envoi, setEnvoi] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  async function decider(d, action) {
+    if (action === 'reject' && !motif.trim()) {
+      setMessage({ type: 'erreur', texte: 'Le motif du refus est obligatoire.' })
+      return
+    }
+    setEnvoi(true)
+    setMessage(null)
+    try {
+      await api(`/admin/documents/${d.id}/${action}`, {
+        method: 'POST',
+        body: action === 'reject' ? { motif } : undefined,
+      })
+      setRefus(null)
+      setMotif('')
+      setMessage({ type: 'succes', texte: `${d.typeLibelle} : document ${action === 'reject' ? 'refusé' : 'validé'}.` })
+      onMaj()
+    } catch (err) {
+      setMessage({ type: 'erreur', texte: err.message })
+    } finally {
+      setEnvoi(false)
+    }
+  }
+
+  return (
+    <>
+      <h3>Pièces justificatives</h3>
+      {e.piecesObligatoiresManquantes.length > 0 && (
+        <Alerte type="attention" titre="Pièces obligatoires sans document validé">
+          {e.piecesObligatoiresManquantes.join(', ')}
+        </Alerte>
+      )}
+      {message && <Alerte type={message.type}>{message.texte}</Alerte>}
+      {e.documents.length === 0 ? (
+        <p className="note">Aucune pièce déposée.</p>
+      ) : (
+        <TableauDocuments documents={e.documents}
+                          onErreur={(texte) => setMessage({ type: 'erreur', texte })}
+                          actions={(d) => d.statut === 'EN_ATTENTE' && (
+                            <>
+                              <button type="button" className="bouton bouton-petit" disabled={envoi}
+                                      onClick={() => decider(d, 'validate')}>Valider</button>
+                              <button type="button" className="bouton bouton-danger bouton-petit" disabled={envoi}
+                                      onClick={() => { setRefus(d); setMotif(''); setMessage(null) }}>Refuser</button>
+                            </>
+                          )} />
+      )}
+      {refus && (
+        <div className="encart">
+          <label className="champ">
+            <span className="champ-label">Motif du refus de « {refus.typeLibelle} » (obligatoire)</span>
+            <textarea rows={2} maxLength={1000} value={motif} onChange={(ev) => setMotif(ev.target.value)} autoFocus />
+          </label>
+          <div className="actions actions-droite">
+            <button type="button" className="bouton bouton-secondaire bouton-petit" onClick={() => setRefus(null)}
+                    disabled={envoi}>Annuler</button>
+            <button type="button" className="bouton bouton-danger bouton-petit" onClick={() => decider(refus, 'reject')}
+                    disabled={envoi}>Confirmer le refus du document</button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+function DetailEntreprise({ entreprise: e, onFermer, onDecision, onRecharger }) {
   const [mode, setMode] = useState(null) // null | 'valider' | 'refuser'
   const [motif, setMotif] = useState('')
   const [envoi, setEnvoi] = useState(false)
@@ -177,7 +250,7 @@ function DetailEntreprise({ entreprise: e, onFermer, onDecision }) {
             <li key={u.id}>{u.nomComplet} — {u.email}{!u.actif && ' (désactivé)'}</li>
           ))}
         </ul>
-        <p className="note">Les pièces justificatives seront consultables ici à partir du lot des documents.</p>
+        <DocumentsAdmin entreprise={e} onMaj={onRecharger} />
 
         {erreur && <Alerte>{erreur}</Alerte>}
 

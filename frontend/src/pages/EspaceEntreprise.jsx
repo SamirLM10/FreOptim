@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { api } from '../api/client.js'
 import { useAuth } from '../auth/AuthContext.jsx'
+import PiecesJustificatives from '../components/PiecesJustificatives.jsx'
 import { Alerte, BadgeStatut } from '../components/ui.jsx'
 
 /** Espace simple du chargeur ou du transporteur (lot 1) : profil et statut de validation de l'entreprise. */
@@ -9,6 +11,7 @@ export default function EspaceEntreprise({ role }) {
   const location = useLocation()
   const [actualisation, setActualisation] = useState(false)
   const [erreur, setErreur] = useState(null)
+  const [message, setMessage] = useState(null)
   const entreprise = utilisateur.entreprise
 
   const titre = role === 'CHARGEUR' ? 'Espace chargeur' : 'Espace transporteur'
@@ -16,6 +19,21 @@ export default function EspaceEntreprise({ role }) {
   const prochainement = role === 'CHARGEUR'
     ? ['Publier une demande de transport', 'Comparer et accepter les offres', 'Suivre vos missions']
     : ['Gérer vos camions et chauffeurs', 'Publier vos disponibilités', 'Consulter les demandes compatibles et proposer un prix']
+
+  async function resoumettre() {
+    setErreur(null)
+    setMessage(null)
+    setActualisation(true)
+    try {
+      await api('/companies/me/resubmit', { method: 'POST' })
+      await rafraichir()
+      setMessage('Votre entreprise a été soumise à nouveau : elle est en attente de validation.')
+    } catch (e) {
+      setErreur(e.message)
+    } finally {
+      setActualisation(false)
+    }
+  }
 
   async function actualiser() {
     setErreur(null)
@@ -48,9 +66,14 @@ export default function EspaceEntreprise({ role }) {
       )}
       {entreprise.statut === 'REFUSE' && (
         <Alerte titre="Entreprise refusée par l'administrateur">
-          Motif : {entreprise.motifRefus}
+          <p>Motif : {entreprise.motifRefus}</p>
+          <p>Corrigez ce qui est demandé (par exemple en déposant de nouvelles pièces ci-dessous), puis soumettez à nouveau votre entreprise.</p>
+          <button type="button" className="bouton bouton-petit" onClick={resoumettre} disabled={actualisation}>
+            Soumettre à nouveau
+          </button>
         </Alerte>
       )}
+      {message && <Alerte type="succes">{message}</Alerte>}
       {entreprise.statut === 'VALIDE' && (
         <Alerte type="succes" titre="Entreprise validée">Votre entreprise peut utiliser toutes les fonctions de la plateforme.</Alerte>
       )}
@@ -73,6 +96,8 @@ export default function EspaceEntreprise({ role }) {
           </dl>
         </article>
       </div>
+
+      <div className="espace-haut"><PiecesJustificatives /></div>
 
       <article className="carte carte-attenuee">
         <h2>Bientôt disponible</h2>

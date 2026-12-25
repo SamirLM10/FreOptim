@@ -40,6 +40,17 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | L1-5 | Endpoint sans annotation de sécurité = refusé par défaut (401 ou 403). |
 | L1-6 | Tests d'intégration exécutés sur la base `fretoptim_test` (script `scripts/run-integration-tests.ps1`). |
 
+## Choix techniques faits pendant le lot 2 (à refuser si besoin)
+
+| # | Choix |
+|---|---|
+| L2-1 | Pour l'instant, seules les pièces de cible ENTREPRISE peuvent être déposées ; les pièces CHAUFFEUR, CAMION et MARCHANDISE se déposeront depuis leur fiche (lots suivants). |
+| L2-2 | Les pièces obligatoires sans document validé sont **affichées** à l'admin dans la fiche entreprise, mais **ne bloquent pas** la validation de l'entreprise (aucune règle du cahier ne l'impose). |
+| L2-3 | Une entreprise ne supprime pas ses documents : une correction = un nouveau dépôt ; l'historique complet est conservé. |
+| L2-4 | Le dépôt d'un document et la création / modification d'un type de pièce sont tracés dans le journal d'audit. |
+| L2-5 | Un type de pièce n'est jamais supprimé : il est désactivé (son code et sa cible ne changent pas). |
+| L2-6 | Le type de fichier est déterminé par son contenu (signature) ET son extension ; le type déclaré par le navigateur est ignoré. |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

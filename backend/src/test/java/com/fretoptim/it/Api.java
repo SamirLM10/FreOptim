@@ -49,6 +49,47 @@ final class Api {
         return envoyer(b, jeton);
     }
 
+    static Reponse put(String chemin, String jeton, String json) {
+        return envoyer(HttpRequest.newBuilder(URI.create(BASE + chemin))
+                .PUT(HttpRequest.BodyPublishers.ofString(json)).header("Content-Type", "application/json"), jeton);
+    }
+
+    /** Envoi multipart/form-data : champs texte + un fichier (champ « fichier »). */
+    static Reponse multipart(String chemin, String jeton, java.util.Map<String, String> champs,
+                             String nomFichier, byte[] contenu) {
+        String frontiere = "----fretoptim" + System.nanoTime();
+        java.io.ByteArrayOutputStream corps = new java.io.ByteArrayOutputStream();
+        java.nio.charset.Charset utf8 = java.nio.charset.StandardCharsets.UTF_8;
+        champs.forEach((nom, valeur) -> corps.writeBytes(("--" + frontiere + "\r\nContent-Disposition: form-data; name=\""
+                + nom + "\"\r\n\r\n" + valeur + "\r\n").getBytes(utf8)));
+        if (contenu != null) {
+            corps.writeBytes(("--" + frontiere + "\r\nContent-Disposition: form-data; name=\"fichier\"; filename=\""
+                    + nomFichier + "\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(utf8));
+            corps.writeBytes(contenu);
+            corps.writeBytes("\r\n".getBytes(utf8));
+        }
+        corps.writeBytes(("--" + frontiere + "--\r\n").getBytes(utf8));
+        return envoyer(HttpRequest.newBuilder(URI.create(BASE + chemin))
+                .header("Content-Type", "multipart/form-data; boundary=" + frontiere)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(corps.toByteArray())), jeton);
+    }
+
+    /** Téléchargement binaire : statut, octets et en-têtes. */
+    static HttpResponse<byte[]> telecharger(String chemin, String jeton) {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + chemin)).GET().timeout(Duration.ofSeconds(30));
+        if (jeton != null) {
+            b.header("Authorization", "Bearer " + jeton);
+        }
+        try {
+            return CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+        } catch (IOException e) {
+            throw new IllegalStateException("Serveur injoignable sur " + BASE, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static Reponse envoyer(HttpRequest.Builder b, String jeton) {
         b.header("Accept", "application/json").timeout(Duration.ofSeconds(30));
         if (jeton != null) {

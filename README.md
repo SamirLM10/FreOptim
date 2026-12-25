@@ -8,7 +8,7 @@ Mini-projet Jakarta EE – ENSIASD, 2026–2027.
 - Base : **PostgreSQL 19**.
 - Installation et lancement **en local, sans Docker**.
 
-> État actuel : **lot 1** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit. Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
+> État actuel : **lot 2** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables (dépôt sécurisé, validation, nouvelle soumission après refus). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
 
 ## Documentation
 | Fichier | Contenu |
@@ -94,6 +94,16 @@ powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1     #
 | POST | `/api/admin/companies/{id}/validate` | ADMIN |
 | POST | `/api/admin/companies/{id}/reject` (corps `{"motif": "..."}`, obligatoire) | ADMIN |
 | GET | `/api/admin/audit` | ADMIN |
+| POST | `/api/companies/me/resubmit` (entreprise refusée → en attente) | CHARGEUR, TRANSPORTEUR |
+| GET | `/api/document-types?cible=ENTREPRISE` | connecté |
+| POST | `/api/documents` (multipart : `typeDocumentId`, `fichier` ; PDF/JPEG/PNG, 5 Mo max) | CHARGEUR, TRANSPORTEUR |
+| GET | `/api/documents` | CHARGEUR, TRANSPORTEUR (documents de son entreprise) |
+| GET | `/api/documents/{id}/file` | entreprise propriétaire, ADMIN |
+| GET / POST | `/api/admin/document-types` | ADMIN |
+| PUT | `/api/admin/document-types/{id}` | ADMIN |
+| POST | `/api/admin/documents/{id}/validate` · `/reject` (corps `{"motif": "..."}`) | ADMIN |
+
+Les fichiers déposés sont stockés dans `FRETOPTIM_UPLOAD_DIR` (hors du dépôt Git), sous un nom aléatoire.
 
 Authentification : en-tête `Authorization: Bearer <jeton>` (jeton renvoyé par `/api/auth/login`, valable 8 h).
 

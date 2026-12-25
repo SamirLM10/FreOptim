@@ -14,9 +14,22 @@ public final class TransitionsValidation {
     }
 
     public static void verifierDecisionPossible(StatutValidation actuel) {
+        verifierDecisionPossible(actuel, "l'entreprise");
+    }
+
+    /** Même règle pour tout objet validé par l'admin (entreprise, document...). */
+    public static void verifierDecisionPossible(StatutValidation actuel, String objet) {
         if (actuel != StatutValidation.EN_ATTENTE) {
             throw ApiException.conflict("TRANSITION_INTERDITE",
-                    "Décision impossible : l'entreprise n'est pas en attente (statut actuel : " + actuel + ").");
+                    "Décision impossible : " + objet + " n'est pas en attente (statut actuel : " + actuel + ").");
+        }
+    }
+
+    /** H15 : seule une entreprise REFUSE peut être soumise à nouveau (retour à EN_ATTENTE). */
+    public static void verifierResoumissionPossible(StatutValidation actuel) {
+        if (actuel != StatutValidation.REFUSE) {
+            throw ApiException.conflict("TRANSITION_INTERDITE",
+                    "Nouvelle soumission possible uniquement après un refus (statut actuel : " + actuel + ").");
         }
     }
 

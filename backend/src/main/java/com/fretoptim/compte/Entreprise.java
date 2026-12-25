@@ -103,6 +103,14 @@ public class Entreprise {
         this.dateDecision = quand;
     }
 
+    /** H15 : REFUSE → EN_ATTENTE ; l'ancien motif reste consultable dans le journal d'audit. */
+    public void resoumettre() {
+        this.statut = StatutValidation.EN_ATTENTE;
+        this.motifRefus = null;
+        this.validateur = null;
+        this.dateDecision = null;
+    }
+
     public Long getId() {
         return id;
     }
