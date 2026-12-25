@@ -32,7 +32,7 @@ if ($interdits) { Write-Host "INTERDIT dans l'archive :" -ForegroundColor Red; $
 
 $taille = [math]::Round((Get-Item $archive).Length / 1MB, 2)
 if ($ok) {
-    Write-Host "OK : $archive ($taille Mo, $($noms.Count) entrees) — sans node_modules, target, dist ni .env." -ForegroundColor Green
+    Write-Host "OK : $archive ($taille Mo, $($noms.Count) entrees) - sans node_modules, target, dist ni .env." -ForegroundColor Green
     Write-Host "Rappel 18.6 : la fiche (docs/FICHE_PROJET.md) doit etre completee et contenir le lien Drive de la video." -ForegroundColor Yellow
     exit 0
 }
