@@ -1,0 +1,90 @@
+package com.fretoptim.demande;
+
+import com.fretoptim.common.ApiException;
+import com.fretoptim.common.PageDto;
+import com.fretoptim.common.RequestValidator;
+import com.fretoptim.compte.Role;
+import com.fretoptim.demande.DemandeDtos.DemandeDto;
+import com.fretoptim.demande.DemandeDtos.DemandeRequest;
+import com.fretoptim.securite.Appelant;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
+
+import java.util.Locale;
+
+/** Demandes de transport du chargeur connecté (CONCEPTION.md, section 8.4). */
+@Path("/transport-requests")
+@RequestScoped
+@RolesAllowed(Role.N_CHARGEUR)
+@Produces(MediaType.APPLICATION_JSON)
+public class DemandeResource {
+
+    @Inject
+    DemandeService service;
+
+    @Inject
+    RequestValidator validator;
+
+    @Context
+    SecurityContext securite;
+
+    /** POST /api/transport-requests : 201, 403 ENTREPRISE_NON_VALIDEE (RM1). */
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response publier(DemandeRequest r) {
+        DemandeDto d = service.publier(Appelant.id(securite), validator.valider(r));
+        return Response.status(Response.Status.CREATED).entity(d).build();
+    }
+
+    @GET
+    public PageDto<DemandeDto> mesDemandes(@QueryParam("statut") String statut,
+                                           @QueryParam("page") @DefaultValue("0") int page,
+                                           @QueryParam("size") @DefaultValue("20") int size) {
+        return service.mesDemandes(Appelant.id(securite), statut(statut), page, size);
+    }
+
+    @GET
+    @Path("/{id}")
+    public DemandeDto detail(@PathParam("id") long id) {
+        return service.maDemande(Appelant.id(securite), id);
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public DemandeDto modifier(@PathParam("id") long id, DemandeRequest r) {
+        return service.modifier(Appelant.id(securite), id, validator.valider(r));
+    }
+
+    /** POST /api/transport-requests/{id}/cancel : annulation (D7), 409 si elle n'est plus possible. */
+    @POST
+    @Path("/{id}/cancel")
+    public DemandeDto annuler(@PathParam("id") long id) {
+        return service.annuler(Appelant.id(securite), id);
+    }
+
+    static StatutDemande statut(String valeur) {
+        if (valeur == null || valeur.isBlank()) {
+            return null;
+        }
+        try {
+            return StatutDemande.valueOf(valeur.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw ApiException.badRequest("STATUT_INCONNU", "Statut inconnu : PUBLIEE, ATTRIBUEE, EXPIREE, ANNULEE ou CLOTUREE.");
+        }
+    }
+}

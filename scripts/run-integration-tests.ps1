@@ -4,6 +4,9 @@
 #  3. deploie l'application et execute "mvn verify -Pintegration" (tests unitaires + *IT) ;
 #  4. arrete WildFly (relancer ensuite normalement avec start-wildfly.ps1).
 #   powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1
+#   ... -Classe DemandeIT   : seulement cette classe d'integration (pendant le developpement d'un lot)
+
+param([string]$Classe)
 
 . "$PSScriptRoot\env.ps1"
 $root = $script:ProjectRoot
@@ -25,7 +28,9 @@ try {
     Write-Host "== 3. Deploiement et tests" -ForegroundColor Cyan
     powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "deploy-backend.ps1")
     if ($LASTEXITCODE -ne 0) { exit 1 }
-    & mvn -f (Join-Path $root "backend\pom.xml") verify -Pintegration
+    $options = @()
+    if ($Classe) { $options = @("-Dit.test=$Classe", "-Dtest=NONE", "-Dsurefire.failIfNoSpecifiedTests=false") }
+    & mvn -f (Join-Path $root "backend\pom.xml") verify -Pintegration @options
     $code = $LASTEXITCODE
 }
 finally {

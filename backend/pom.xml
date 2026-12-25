@@ -41,6 +41,13 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Pilote JDBC pour les tests d'integration qui preparent un cas en base de TEST (ex. expiration) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Implementation JSON-P pour lire les reponses dans les tests d'integration -->
         <dependency>
             <groupId>org.eclipse.parsson</groupId>

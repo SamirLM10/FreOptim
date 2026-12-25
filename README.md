@@ -8,7 +8,7 @@ Mini-projet Jakarta EE – ENSIASD, 2026–2027.
 - Base : **PostgreSQL 19**.
 - Installation et lancement **en local, sans Docker**.
 
-> État actuel : **lot 4** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables, référentiels, flotte des transporteurs (camions, chauffeurs vérifiés par l'admin, disponibilités). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
+> État actuel : **lot 5** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables, référentiels, flotte des transporteurs, demandes de transport (publication avec RM1, modification, annulation, expiration automatique). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
 
 ## Documentation
 | Fichier | Contenu |
@@ -109,6 +109,10 @@ powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1     #
 | GET / POST | `/api/drivers` · GET / PUT `/api/drivers/{id}` | TRANSPORTEUR (ses chauffeurs) |
 | GET / POST | `/api/availabilities` · PUT / DELETE `/api/availabilities/{id}` | TRANSPORTEUR (ses disponibilités) |
 | POST | `/api/admin/drivers/{id}/validate` · `/reject` (corps `{"motif": "..."}`) | ADMIN |
+
+| POST / GET | `/api/transport-requests` (`?statut=`) · GET / PUT `/api/transport-requests/{id}` | CHARGEUR (POST : entreprise validée, RM1) |
+| POST | `/api/transport-requests/{id}/cancel` | CHARGEUR propriétaire |
+| GET | `/api/admin/transport-requests` · POST `/api/admin/transport-requests/expire` | ADMIN |
 
 Pour une pièce de camion ou de chauffeur, `POST /api/documents` reçoit aussi `camionId` ou `chauffeurId`.
 

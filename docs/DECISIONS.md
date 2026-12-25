@@ -72,6 +72,16 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | L4-5 | Un permis expiré est signalé mais n'empêche pas l'enregistrement ; aucun contrôle automatique « catégorie de permis ↔ type de camion » tant que la règle n'est pas définie (H7). |
 | L4-6 | La flotte peut être gérée avant la validation de l'entreprise (RM1 ne concerne que les demandes et les offres). |
 
+## Choix techniques faits pendant le lot 5 (à refuser si besoin)
+
+| # | Choix |
+|---|---|
+| L5-1 | La date de chargement ne peut pas être passée ; la date de livraison souhaitée est égale ou postérieure (H13). |
+| L5-2 | Un type de camion exigé doit faire partie des types compatibles avec la catégorie (sinon aucun camion ne pourrait convenir, RM2). |
+| L5-3 | Expiration enregistrée comme « minuit du jour suivant le chargement, heure de Casablanca » ; timer toutes les 15 min (H11) + bouton admin « Lancer l'expiration maintenant ». |
+| L5-4 | Pour l'instant, seule une demande PUBLIEE peut être modifiée ou annulée ; la condition « sans offre » (H16) et l'annulation d'une mission ATTRIBUEE (H2) arrivent avec les offres et les missions. |
+| L5-5 | Ville de départ et ville d'arrivée peuvent être identiques (transport dans la même ville) : aucune règle ne l'interdit. |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

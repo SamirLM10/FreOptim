@@ -167,6 +167,13 @@ legend { font-weight: 600; margin-bottom: 10px; }
 .titre-encart { font-size: 1.05rem; margin: 0 0 8px; }
 .encart + .encart, .tableau-conteneur + .encart { margin-top: 16px; }
 
+/* --- Demandes (lot 5) --- */
+.etapes { display: flex; gap: 8px; list-style: none; padding: 0; margin: 12px 0; flex-wrap: wrap; }
+.etapes li { padding: 6px 12px; border-radius: 999px; background: #eceff3; color: var(--attenue); font-size: 0.9rem; }
+.etapes .etape-active { background: var(--primaire); color: #fff; font-weight: 600; }
+.etapes .etape-faite { background: var(--info-bg); color: var(--primaire); }
+.ligne-detail td { background: #fafbfd; }
+
 /* --- Pages d'erreur --- */
 .page-erreur { text-align: center; padding: 48px 16px; }
 

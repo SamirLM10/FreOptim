@@ -12,6 +12,9 @@ import AdminEntreprises from './pages/AdminEntreprises.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
 import AdminReferentiels from './pages/AdminReferentiels.jsx'
 import Camions from './pages/transporteur/Camions.jsx'
+import MesDemandes from './pages/chargeur/MesDemandes.jsx'
+import FormulaireDemande from './pages/chargeur/FormulaireDemande.jsx'
+import AdminDemandes from './pages/AdminDemandes.jsx'
 import Chauffeurs from './pages/transporteur/Chauffeurs.jsx'
 import Disponibilites from './pages/transporteur/Disponibilites.jsx'
 import { AccesInterdit, PageIntrouvable } from './pages/Erreurs.jsx'
@@ -31,6 +34,14 @@ createRoot(document.getElementById('root')).render(
               <RouteProtegee roles={['CHARGEUR']}><EspaceEntreprise role="CHARGEUR" /></RouteProtegee>} />
             <Route path="/transporteur" element={
               <RouteProtegee roles={['TRANSPORTEUR']}><EspaceEntreprise role="TRANSPORTEUR" /></RouteProtegee>} />
+            <Route path="/chargeur/demandes" element={
+              <RouteProtegee roles={['CHARGEUR']}><MesDemandes /></RouteProtegee>} />
+            <Route path="/chargeur/demandes/nouvelle" element={
+              <RouteProtegee roles={['CHARGEUR']}><FormulaireDemande /></RouteProtegee>} />
+            <Route path="/chargeur/demandes/:id/modifier" element={
+              <RouteProtegee roles={['CHARGEUR']}><FormulaireDemande /></RouteProtegee>} />
+            <Route path="/admin/demandes" element={
+              <RouteProtegee roles={['ADMIN']}><AdminDemandes /></RouteProtegee>} />
             <Route path="/transporteur/camions" element={
               <RouteProtegee roles={['TRANSPORTEUR']}><Camions /></RouteProtegee>} />
             <Route path="/transporteur/chauffeurs" element={
