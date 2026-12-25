@@ -126,13 +126,16 @@ public class OffreService {
     public MissionCreee accepter(long utilisateurId, long offreId) {
         Utilisateur u = utilisateur(utilisateurId, Role.CHARGEUR);
         rm1.exigerEntrepriseValidee(u);
-        Offre trouvee = em.find(Offre.class, offreId);
-        if (trouvee == null || !trouvee.getDemande().getEntreprise().getId().equals(u.getEntreprise().getId())) {
+        // Propriétaire vérifié par une requête (sans charger la demande avant d'avoir posé le verrou).
+        Object[] cible = em.createQuery("SELECT o.demande.id, o.demande.entreprise.id FROM Offre o WHERE o.id = :id", Object[].class)
+                .setParameter("id", offreId).getResultStream().findFirst().orElse(null);
+        if (cible == null || !cible[1].equals(u.getEntreprise().getId())) {
             throw ApiException.notFound("Offre introuvable.");
         }
         // 1. Verrou sur la demande : deux acceptations pour la même demande sont exécutées l'une après l'autre (RM4).
-        DemandeTransport d = em.find(DemandeTransport.class, trouvee.getDemande().getId(), LockModeType.PESSIMISTIC_WRITE);
-        em.refresh(d);        // état relu APRÈS l'obtention du verrou
+        //    La demande et l'offre sont lues APRÈS l'obtention du verrou : leur état est donc à jour.
+        DemandeTransport d = em.find(DemandeTransport.class, (Long) cible[0], LockModeType.PESSIMISTIC_WRITE);
+        Offre trouvee = em.find(Offre.class, offreId);
         em.refresh(trouvee);
         if (d.getStatut() != StatutDemande.PUBLIEE) {
             throw ApiException.conflict("DEMANDE_NON_PUBLIEE", "Cette demande n'est plus ouverte (statut " + d.getStatut() + ").");

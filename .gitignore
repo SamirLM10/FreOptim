@@ -32,3 +32,6 @@ Thumbs.db
 e2e/node_modules/
 e2e/rapport/
 e2e/resultats/
+
+# Archive de remise (creee par scripts/package.ps1)
+FretOptim.zip
