@@ -149,6 +149,23 @@ final class Api {
         }
     }
 
+    /**
+     * Rend facultatives les pièces obligatoires d'une cible (base de TEST uniquement) : les autres classes de tests
+     * en créent, ce qui rendrait sinon tout camion incompatible (critère C6) dans les tests de matching et d'offres.
+     */
+    static void neutraliserPiecesObligatoires(String jetonAdmin, String cible) {
+        Reponse r = get("/admin/document-types", jetonAdmin);
+        try (JsonReader reader = Json.createReader(new StringReader(r.corps()))) {
+            for (jakarta.json.JsonValue v : reader.readArray()) {
+                JsonObject t = v.asJsonObject();
+                if (cible.equals(t.getString("cible")) && t.getBoolean("obligatoire") && t.getBoolean("actif")) {
+                    put("/admin/document-types/" + t.getJsonNumber("id"), jetonAdmin, Json.createObjectBuilder()
+                            .add("libelle", t.getString("libelle")).add("obligatoire", false).add("actif", true).build().toString());
+                }
+            }
+        }
+    }
+
     static String suffixeUnique() {
         return Long.toString(System.nanoTime(), 36);
     }

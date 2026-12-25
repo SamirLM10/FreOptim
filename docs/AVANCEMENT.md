@@ -10,7 +10,7 @@ Mis à jour à la fin de chaque lot. « Testé » = couvert par des tests automa
 | 3 | Référentiels (villes, types de camion, catégories) | ✅ testé | 0477bb4 |
 | 4 | Flotte (camions, chauffeurs, disponibilités) | ✅ testé | cca925d |
 | A (5) | Demandes de fret : publication (RM1), modification, annulation, expiration (RM5/D6) | ✅ testé | voir git log |
-| B | Matching par règles expliqué | à faire | |
+| B | Matching par règles expliqué (C1–C6), demandes compatibles | ✅ testé (backend ; écran avec le lot C) | voir git log |
 | C | Offres, acceptation transactionnelle, mission (RM2–RM4, 409) | à faire | |
 | D | Missions, historique, incidents, évaluation (RM6) | à faire | |
 | E | Carte OSM + position simulée, e-mails (mode local) | à faire | |
@@ -22,3 +22,4 @@ Mis à jour à la fin de chaque lot. « Testé » = couvert par des tests automa
 
 ## Derniers résultats de tests
 - Lot A : 44 tests unitaires + 62 tests d'intégration réussis (base `fretoptim_test`).
+- Lot B : MoteurMatchingTest 15/15, MatchingIT 5/5.

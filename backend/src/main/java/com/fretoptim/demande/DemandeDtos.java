@@ -39,7 +39,7 @@ public final class DemandeDtos {
             boolean modifiable,
             boolean annulable
     ) {
-        static DemandeDto de(DemandeTransport d) {
+        public static DemandeDto de(DemandeTransport d) {
             boolean publiee = d.getStatut() == StatutDemande.PUBLIEE;
             return new DemandeDto(d.getId(),
                     new Ref(d.getEntreprise().getId(), d.getEntreprise().getRaisonSociale()),

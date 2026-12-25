@@ -20,6 +20,10 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | D12 | Comptes de test | Ceux de la section 18.2 : `ENSIASD@admin.com`, `ENSIASD@CHARGEUR.com`, `ENSIASD@TRANSPORTEUR.com`, mot de passe `ENSIASD2026`. |
 | D13 | Environnement local | **WildFly 41.0.0.Final** (variante standard, Jakarta EE 11), déjà présent sur le poste ; **Java 22.0.2** (démarrage vérifié le 2026-12-25) ; Maven 3.9.16 ; Node.js 22.14.0 / npm 10.9.2 ; PostgreSQL 19.0 ; Git 2.49.0. Le code cible les API **Jakarta EE 10**, qui restent compatibles avec WildFly 41. Si Java 22 pose problème, passer au JDK 21 LTS. Ne jamais lancer en même temps que WildFly 42 Beta1 (mêmes ports 8080/9990). |
 
+## À confirmer (règles absentes, comportement prudent appliqué)
+
+- Pièces de cible MARCHANDISE : fournies par le chargeur ou par le transporteur ? (non utilisées dans le matching pour l'instant, LB-4)
+
 ## Reste à confirmer par l'enseignant
 
 1. **Versions** : l'environnement retenu (WildFly 41 / Jakarta EE 11 comme serveur, code en Jakarta EE 10, Java 22) convient-il, ou une version est-elle imposée (D13) ?
@@ -81,6 +85,15 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | L5-3 | Expiration enregistrée comme « minuit du jour suivant le chargement, heure de Casablanca » ; timer toutes les 15 min (H11) + bouton admin « Lancer l'expiration maintenant ». |
 | L5-4 | Pour l'instant, seule une demande PUBLIEE peut être modifiée ou annulée ; la condition « sans offre » (H16) et l'annulation d'une mission ATTRIBUEE (H2) arrivent avec les offres et les missions. |
 | L5-5 | Ville de départ et ville d'arrivée peuvent être identiques (transport dans la même ville) : aucune règle ne l'interdit. |
+
+## Choix techniques faits pendant le lot B – matching
+
+| # | Choix |
+|---|---|
+| LB-1 | Critères évalués : C1 type (catégorie + type exigé), C2 capacité (camion, disponibilité, volume si indiqué), C3 ville de départ et destination éventuelle, C4 dates (chargement dans la disponibilité, disponibilité non terminée), C5 camion actif et sans mission qui chevauche (RM3, bornes incluses), C6 entreprise validée et pièces obligatoires du camion validées. |
+| LB-2 | Pour un camion qui a plusieurs disponibilités, la disponibilité retenue est celle qui satisfait le plus de critères. |
+| LB-3 | Le transporteur ne voit le matching que pour ses camions et une demande encore ouverte aux offres ; l'admin voit tous les camions ; le chargeur ne voit pas les camions des transporteurs (il voit les offres). |
+| LB-4 | Les pièces exigées par une catégorie (cible MARCHANDISE) ne sont pas prises en compte dans le matching : qui les fournit (chargeur ou transporteur) n'est pas défini → **à confirmer**. |
 
 ## Conception validée
 

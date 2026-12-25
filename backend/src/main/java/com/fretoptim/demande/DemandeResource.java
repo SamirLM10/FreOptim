@@ -6,6 +6,7 @@ import com.fretoptim.common.RequestValidator;
 import com.fretoptim.compte.Role;
 import com.fretoptim.demande.DemandeDtos.DemandeDto;
 import com.fretoptim.demande.DemandeDtos.DemandeRequest;
+import com.fretoptim.matching.MatchingService;
 import com.fretoptim.securite.Appelant;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
@@ -24,6 +25,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Locale;
 
 /** Demandes de transport du chargeur connecté (CONCEPTION.md, section 8.4). */
@@ -38,6 +43,9 @@ public class DemandeResource {
 
     @Inject
     RequestValidator validator;
+
+    @Inject
+    MatchingService matching;
 
     @Context
     SecurityContext securite;
@@ -57,8 +65,30 @@ public class DemandeResource {
         return service.mesDemandes(Appelant.id(securite), statut(statut), page, size);
     }
 
+    /**
+     * GET /api/transport-requests/compatible?villeDepartId=&dateChargement=&typeCamionId=&poidsMaxKg= (transporteur) :
+     * demandes publiées pour lesquelles au moins un de ses camions est compatible (matching expliqué).
+     */
     @GET
-    @Path("/{id}")
+    @Path("/compatible")
+    @RolesAllowed(Role.N_TRANSPORTEUR)
+    public List<MatchingService.DemandeCompatibleDto> compatibles(@QueryParam("villeDepartId") Long villeDepartId,
+                                                                  @QueryParam("dateChargement") String date,
+                                                                  @QueryParam("typeCamionId") Long typeCamionId,
+                                                                  @QueryParam("poidsMaxKg") BigDecimal poidsMaxKg) {
+        LocalDate dateChargement = null;
+        if (date != null && !date.isBlank()) {
+            try {
+                dateChargement = LocalDate.parse(date.trim());
+            } catch (DateTimeParseException e) {
+                throw ApiException.badRequest("DATE_INVALIDE", "Date invalide : format attendu AAAA-MM-JJ.");
+            }
+        }
+        return matching.demandesCompatibles(Appelant.id(securite), villeDepartId, dateChargement, typeCamionId, poidsMaxKg);
+    }
+
+    @GET
+    @Path("/{id:[0-9]+}")
     public DemandeDto detail(@PathParam("id") long id) {
         return service.maDemande(Appelant.id(securite), id);
     }
