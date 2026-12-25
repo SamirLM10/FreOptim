@@ -1,0 +1,110 @@
+# FretOptim
+
+Plateforme web B2B de mise en relation entre **chargeurs** (marchandises à transporter) et **transporteurs** (camions).
+Mini-projet Jakarta EE – ENSIASD, 2026–2027.
+
+- Backend : **Jakarta EE 10** (JAX-RS, CDI, EJB, JPA, JTA, Bean Validation) sur **WildFly 41**. Aucun Spring.
+- Frontend : **React** (Vite).
+- Base : **PostgreSQL 19**.
+- Installation et lancement **en local, sans Docker**.
+
+> État actuel : **lot 0 (squelette)**. Seul le contrôle de santé `GET /api/health` existe ; les fonctionnalités métier arrivent dans les lots suivants (voir `docs/CONCEPTION.md`, section 11).
+
+## Documentation
+| Fichier | Contenu |
+|---|---|
+| `docs/FretOptim_Cahier_des_charges_et_Prompts_Claude_Code.docx` | Cahier des charges (source de vérité) |
+| `docs/DECISIONS.md` | Décisions validées et points à confirmer |
+| `docs/CONCEPTION.md` | Conception détaillée (diagrammes, modèle de données, API, lots) |
+
+## Structure
+```
+backend/    projet Maven -> fretoptim.war (déployé sur WildFly)
+frontend/   projet React (Vite)
+database/   create-database.ps1, migrate.ps1, migrations/V###__*.sql
+scripts/    configuration WildFly, démarrage, déploiement, arrêt
+```
+
+## Prérequis (versions vérifiées)
+| Outil | Version |
+|---|---|
+| Java (JDK) | 22.0.2 (le code est compilé pour Java 21 ; un JDK 21 LTS convient aussi) |
+| Maven | 3.9.x |
+| WildFly | 41.0.0.Final |
+| PostgreSQL | 19.0 (service démarré) |
+| Node.js / npm | 22.14.0 / 10.9.2 |
+
+## Installation (une seule fois)
+
+Toutes les commandes se lancent dans PowerShell, **depuis la racine du projet**.
+
+1. **Configuration locale**
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+   Puis éditer `.env` : chemin de WildFly (`FRETOPTIM_WILDFLY_HOME`), mot de passe de la base (`FRETOPTIM_DB_PASSWORD`), secret JWT. Le fichier `.env` n'est **jamais** versionné.
+
+2. **Base de données** (demande le mot de passe du super-utilisateur `postgres`, qui n'est pas enregistré)
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File database\create-database.ps1
+   powershell -ExecutionPolicy Bypass -File database\migrate.ps1
+   powershell -ExecutionPolicy Bypass -File database\migrate.ps1 -Test
+   ```
+
+3. **WildFly** (serveur arrêté) : installe le pilote PostgreSQL et crée la datasource `java:jboss/datasources/FretOptimDS`. Les identifiants sont lus dans les variables d'environnement : aucun secret n'est écrit dans `standalone.xml`.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\setup-wildfly.ps1
+   ```
+
+4. **Frontend**
+   ```powershell
+   cd frontend; npm install; cd ..
+   ```
+
+## Lancement
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-wildfly.ps1     # démarre WildFly avec les variables de .env
+powershell -ExecutionPolicy Bypass -File scripts\deploy-backend.ps1    # compile et déploie fretoptim.war
+cd frontend; npm run dev                                               # http://localhost:5173
+```
+- API : http://localhost:8080/fretoptim/api/health
+- Interface : http://localhost:5173 (Vite redirige `/api` vers WildFly)
+
+> ⚠️ WildFly doit être lancé avec `scripts\start-wildfly.ps1` : c'est ce script qui transmet les variables de `.env` à la datasource.
+> Ne pas lancer en même temps un autre WildFly (ports 8080 et 9990).
+
+## Arrêt
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\stop-wildfly.ps1
+```
+Le serveur Vite s'arrête avec `Ctrl+C`.
+
+## Contrôle de santé
+`GET /api/health` renvoie **200** si l'application et PostgreSQL répondent, **503** si la base est inaccessible :
+```json
+{
+  "status": "UP",
+  "application": "FretOptim",
+  "timestamp": "2026-12-25T01:00:00Z",
+  "database": { "status": "UP", "name": "fretoptim", "version": "19.0", "schemaVersion": 1, "responseTimeMs": 4 }
+}
+```
+
+## Dépannage
+| Problème | Solution |
+|---|---|
+| `PKIX path building failed` avec Maven | Un antivirus ou un VPN intercepte le HTTPS. `setup-wildfly.ps1` se replie automatiquement sur `curl.exe`, avec vérification SHA-1. |
+| `/api/health` renvoie 503 | PostgreSQL arrêté, ou WildFly lancé sans `start-wildfly.ps1` (variables absentes). |
+| Ports 8080/9990 occupés | Arrêter l'autre WildFly. |
+| `fe_sendauth: no password supplied` | Mot de passe absent ou faux dans `.env`. |
+
+## Comptes de démonstration (consignes ENSIASD, section 18.2)
+Créés à partir du lot 1, uniquement si `FRETOPTIM_DEMO_ACCOUNTS=true`. Mot de passe commun `ENSIASD2026`, stocké haché.
+
+| Rôle | Login |
+|---|---|
+| ADMIN | ENSIASD@admin.com |
+| CHARGEUR | ENSIASD@CHARGEUR.com |
+| TRANSPORTEUR | ENSIASD@TRANSPORTEUR.com |
+
+Ces comptes ne doivent **jamais** être actifs dans un déploiement réel.

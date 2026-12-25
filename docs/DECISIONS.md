@@ -1,0 +1,45 @@
+# FretOptim – décisions validées pour la V1
+
+Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des charges et priment sur lui en cas de conflit.
+
+## Décisions
+
+| # | Sujet | Décision |
+|---|---|---|
+| D1 | Cartographie | **OpenStreetMap**. Google Maps n'est pas utilisé. |
+| D2 | Paiement et SMS | **Reportés en V2**. Rien à implémenter en V1. |
+| D3 | Suivi GPS | **Pas de suivi GPS réel**. Le suivi se fait par les statuts de mission, avec une simulation de position **clairement indiquée comme simulée**. |
+| D4 | Chauffeur | **Fiche gérée par le transporteur**, sans compte utilisateur ni connexion. |
+| D5 | Disponibilité | Ville de départ (obligatoire), destination souhaitée (**facultative**), dates, capacité disponible. |
+| D6 | Expiration d'une demande | Sans offre acceptée, la demande expire **à la fin du jour de chargement**, fuseau **Africa/Casablanca**. |
+| D7 | Annulation | **Par le chargeur uniquement**, et **seulement avant le statut CHARGÉE**. |
+| D8 | Statuts de compte et de document | `EN_ATTENTE`, `VALIDE`, `REFUSE`. |
+| D9 | Pièces justificatives | **Liste paramétrable** (référentiel géré par l'admin). Le contenu exact reste à confirmer. Aucune pièce légale ne doit être inventée. |
+| D10 | Sinistre / incident | **Enregistrer l'incident**. La plateforme ne désigne jamais de responsable. |
+| D11 | Langue | **Français** uniquement. |
+| D12 | Comptes de test | Ceux de la section 18.2 : `ENSIASD@admin.com`, `ENSIASD@CHARGEUR.com`, `ENSIASD@TRANSPORTEUR.com`, mot de passe `ENSIASD2026`. |
+| D13 | Environnement local | **WildFly 41.0.0.Final** (variante standard, Jakarta EE 11), déjà présent sur le poste ; **Java 22.0.2** (démarrage vérifié le 2026-12-25) ; Maven 3.9.16 ; Node.js 22.14.0 / npm 10.9.2 ; PostgreSQL 19.0 ; Git 2.49.0. Le code cible les API **Jakarta EE 10**, qui restent compatibles avec WildFly 41. Si Java 22 pose problème, passer au JDK 21 LTS. Ne jamais lancer en même temps que WildFly 42 Beta1 (mêmes ports 8080/9990). |
+
+## Reste à confirmer par l'enseignant
+
+1. **Versions** : l'environnement retenu (WildFly 41 / Jakarta EE 11 comme serveur, code en Jakarta EE 10, Java 22) convient-il, ou une version est-elle imposée (D13) ?
+2. **Liste des pièces justificatives** pour l'entreprise, le chauffeur (permis et catégorie), le camion et chaque catégorie de marchandise (D9).
+3. **Données de test supplémentaires** : les tests de concurrence et d'accès entre entreprises peuvent-ils créer d'autres entreprises, en plus des comptes imposés (D12) ?
+4. **Noms de rôle dans les logins** : `ENSIASD@CHARGEUR.com` et `ENSIASD@TRANSPORTEUR.com` conviennent-ils ?
+5. **Modèle de la fiche du projet** (où le trouver) et **format de l'archive** (`FretOptim.zip` ?).
+6. **Règles légales et d'assurance** applicables au Maroc en cas de sinistre, et informations obligatoires à enregistrer sur un incident (D10).
+
+## Conception validée
+
+Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).
+
+## Points tranchés par la conception (pour mémoire)
+
+1. **Machines à états complètes** des demandes, des offres et des missions, et qui déclenche chaque transition (le cycle de référence est PUBLIÉE → ATTRIBUÉE → CHARGÉE → EN_TRANSIT → LIVRÉE → CLÔTURÉE, avec EXPIRÉE et ANNULÉE comme fins alternatives). Faut-il un statut « brouillon » ?
+2. **Annulation (D7)** : s'applique-t-elle à la demande seule, ou aussi à la mission déjà attribuée ? Que deviennent les offres et la réservation du camion ? Le transporteur ou l'admin peuvent-ils annuler ?
+3. **Offres non choisies (RM4)** : un seul statut, `REFUSEE` ou `NON_RETENUE`.
+4. **Objet validé par l'admin** : l'entreprise, l'utilisateur, ou les deux.
+5. **Chauffeur (D4)** : est-il rattaché à un camion ou à une mission ? À quel moment est-il affecté ?
+6. **Incidents (D10)** : qui les déclare (chargeur, transporteur, admin) et quels champs enregistrer ?
+7. **OpenStreetMap (D1)** : se limiter à l'affichage de la carte (coordonnées des villes du référentiel), ou ajouter un service de géocodage ou d'itinéraire, et lequel ?
+8. **Authentification** : jeton JWT ou session Jakarta Security.
