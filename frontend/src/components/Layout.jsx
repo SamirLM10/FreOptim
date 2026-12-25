@@ -5,7 +5,7 @@ import { LIBELLES_ROLE } from './ui.jsx'
 const NAVIGATION = {
   ADMIN: [
     { to: '/admin', label: 'Entreprises', end: true },
-    { to: '/admin/types-pieces', label: 'Types de pièces' },
+    { to: '/admin/referentiels', label: 'Référentiels' },
     { to: '/admin/audit', label: "Journal d'audit" },
   ],
   CHARGEUR: [{ to: '/chargeur', label: 'Mon espace', end: true }],

@@ -11,7 +11,7 @@ const CIBLES = {
 const VIDE = { code: '', libelle: '', cible: 'ENTREPRISE', obligatoire: false }
 
 /** Référentiel paramétrable des pièces justificatives (décision D9). */
-export default function AdminTypesDocuments() {
+export default function AdminTypesDocuments({ integre = false }) {
   const [types, setTypes] = useState(null)
   const [erreur, setErreur] = useState(null)
   const [form, setForm] = useState(VIDE)
@@ -60,7 +60,7 @@ export default function AdminTypesDocuments() {
 
   return (
     <section>
-      <div className="titre-page"><h1>Types de pièces justificatives</h1></div>
+      {!integre && <div className="titre-page"><h1>Types de pièces justificatives</h1></div>}
       <Alerte type="info">
         La liste officielle des pièces exigées (entreprise, chauffeur, camion, marchandise) doit être confirmée par
         l'encadrant. N'ajoutez ici que des pièces validées.

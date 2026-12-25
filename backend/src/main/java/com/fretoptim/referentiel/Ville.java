@@ -29,6 +29,23 @@ public class Ville {
     @Column(nullable = false)
     private boolean actif = true;
 
+    public Ville() {
+        // JPA (et tests)
+    }
+
+    public Ville(String nom, BigDecimal latitude, BigDecimal longitude) {
+        this.nom = nom;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public void modifier(String nom, BigDecimal latitude, BigDecimal longitude, boolean actif) {
+        this.nom = nom;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.actif = actif;
+    }
+
     public Long getId() {
         return id;
     }

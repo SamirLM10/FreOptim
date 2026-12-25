@@ -51,6 +51,16 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | L2-5 | Un type de pièce n'est jamais supprimé : il est désactivé (son code et sa cible ne changent pas). |
 | L2-6 | Le type de fichier est déterminé par son contenu (signature) ET son extension ; le type déclaré par le navigateur est ignoré. |
 
+## Choix techniques faits pendant le lot 3 (à refuser si besoin)
+
+| # | Choix |
+|---|---|
+| L3-1 | Aucun élément de référentiel n'est supprimé : il est désactivé et disparaît des listes publiques et des formulaires. |
+| L3-2 | Une catégorie de marchandise doit avoir **au moins un type de camion compatible** (sinon aucune demande de cette catégorie ne pourrait trouver de camion). |
+| L3-3 | Nom de ville et libellé de catégorie uniques sans tenir compte de la casse ; le code d'un type de camion ne change pas après création. |
+| L3-4 | Données de démonstration limitées aux 3 exemples du tableau de la section 4 du cahier (tomates → frigorifique, verre → plateau « à valider », moutons → véhicule pour animaux). |
+| L3-5 | Une pièce exigée par une catégorie doit être un type de pièce de cible MARCHANDISE. |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

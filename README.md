@@ -8,7 +8,7 @@ Mini-projet Jakarta EE – ENSIASD, 2026–2027.
 - Base : **PostgreSQL 19**.
 - Installation et lancement **en local, sans Docker**.
 
-> État actuel : **lot 2** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables (dépôt sécurisé, validation, nouvelle soumission après refus). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
+> État actuel : **lot 3** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit, pièces justificatives paramétrables, référentiels (villes, types de camion, catégories de marchandises). Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
 
 ## Documentation
 | Fichier | Contenu |
@@ -84,7 +84,9 @@ powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1     #
 | Méthode | Route | Accès |
 |---|---|---|
 | GET | `/api/health` | public |
-| GET | `/api/cities` | public |
+| GET | `/api/cities`, `/api/truck-types`, `/api/cargo-categories` | public (éléments actifs) |
+| GET / POST | `/api/admin/cities`, `/api/admin/truck-types`, `/api/admin/cargo-categories` | ADMIN |
+| PUT | `/api/admin/cities/{id}`, `/api/admin/truck-types/{id}`, `/api/admin/cargo-categories/{id}` (désactiver : `"actif": false`) | ADMIN |
 | POST | `/api/auth/register` | public (CHARGEUR ou TRANSPORTEUR, jamais ADMIN) |
 | POST | `/api/auth/login` | public |
 | POST | `/api/auth/logout` | connecté (le jeton est révoqué côté serveur) |

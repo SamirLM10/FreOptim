@@ -158,6 +158,11 @@ legend { font-weight: 600; margin-bottom: 10px; }
 .ligne-inactive td { color: var(--attenue); }
 .alerte p { margin: 4px 0; }
 
+/* --- Référentiels (lot 3) --- */
+.grille-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.cases { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.badge-inactif { background: #eceff3; color: var(--attenue); }
+
 /* --- Pages d'erreur --- */
 .page-erreur { text-align: center; padding: 48px 16px; }
 

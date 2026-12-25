@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record TypeDocumentDto(Long id, String code, String libelle, String cible, boolean obligatoire, boolean actif) {
 
-    static TypeDocumentDto de(TypeDocument t) {
+    public static TypeDocumentDto de(TypeDocument t) {
         return new TypeDocumentDto(t.getId(), t.getCode(), t.getLibelle(), t.getCible().name(), t.isObligatoire(), t.isActif());
     }
 

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import Layout from './components/Layout.jsx'
 import RouteProtegee from './components/RouteProtegee.jsx'
@@ -10,7 +10,7 @@ import Inscription from './pages/Inscription.jsx'
 import EspaceEntreprise from './pages/EspaceEntreprise.jsx'
 import AdminEntreprises from './pages/AdminEntreprises.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
-import AdminTypesDocuments from './pages/AdminTypesDocuments.jsx'
+import AdminReferentiels from './pages/AdminReferentiels.jsx'
 import { AccesInterdit, PageIntrouvable } from './pages/Erreurs.jsx'
 import HealthPage from './HealthPage.jsx'
 import './styles.css'
@@ -30,8 +30,9 @@ createRoot(document.getElementById('root')).render(
               <RouteProtegee roles={['TRANSPORTEUR']}><EspaceEntreprise role="TRANSPORTEUR" /></RouteProtegee>} />
             <Route path="/admin" element={
               <RouteProtegee roles={['ADMIN']}><AdminEntreprises /></RouteProtegee>} />
-            <Route path="/admin/types-pieces" element={
-              <RouteProtegee roles={['ADMIN']}><AdminTypesDocuments /></RouteProtegee>} />
+            <Route path="/admin/referentiels" element={
+              <RouteProtegee roles={['ADMIN']}><AdminReferentiels /></RouteProtegee>} />
+            <Route path="/admin/types-pieces" element={<Navigate to="/admin/referentiels?onglet=pieces" replace />} />
             <Route path="/admin/audit" element={
               <RouteProtegee roles={['ADMIN']}><AdminAudit /></RouteProtegee>} />
             <Route path="/acces-interdit" element={<AccesInterdit />} />
