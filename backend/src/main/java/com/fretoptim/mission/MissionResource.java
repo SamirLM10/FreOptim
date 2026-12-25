@@ -112,7 +112,7 @@ public class MissionResource {
         return Appelant.id(securite);
     }
 
-    static StatutMission statut(String valeur) {
+    public static StatutMission statut(String valeur) {
         if (valeur == null || valeur.isBlank()) {
             return null;
         }

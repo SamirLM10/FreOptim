@@ -59,7 +59,7 @@ class AdminEntrepriseIT {
         String utilisateur = Api.jeton("it." + suffixe + "@test.fretoptim.local", "MotDePasse2026");
 
         // Visible dans la liste des entreprises en attente
-        Api.Reponse enAttente = Api.get("/admin/companies?statut=EN_ATTENTE&size=100", admin);
+        Api.Reponse enAttente = Api.get("/admin/companies?statut=EN_ATTENTE&size=100&q=IT-RC-" + suffixe, admin);
         assertEquals(200, enAttente.status());
         assertTrue(enAttente.json().getJsonArray("items").stream()
                         .anyMatch(v -> v.asJsonObject().getJsonNumber("id").longValue() == id),

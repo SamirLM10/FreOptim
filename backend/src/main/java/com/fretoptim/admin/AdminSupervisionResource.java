@@ -6,7 +6,6 @@ import com.fretoptim.mission.MissionDtos.EvaluationDto;
 import com.fretoptim.mission.MissionDtos.IncidentDto;
 import com.fretoptim.mission.MissionDtos.MissionDto;
 import com.fretoptim.mission.MissionService;
-import com.fretoptim.mission.StatutMission;
 import com.fretoptim.notification.NotificationService;
 import com.fretoptim.offre.OffreDtos.OffreDto;
 import com.fretoptim.offre.OffreService;
@@ -20,7 +19,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 
-import java.util.Locale;
 
 /** Supervision par l'administrateur : offres, missions, incidents, évaluations, notifications (CONCEPTION 8.6). */
 @Path("/admin/supervision")
@@ -48,8 +46,7 @@ public class AdminSupervisionResource {
     @Path("/missions")
     public PageDto<MissionDto> missions(@QueryParam("statut") String statut, @QueryParam("page") @DefaultValue("0") int page,
                                         @QueryParam("size") @DefaultValue("20") int size) {
-        StatutMission s = statut == null || statut.isBlank() ? null : StatutMission.valueOf(statut.trim().toUpperCase(Locale.ROOT));
-        return missions.toutes(s, page, size);
+        return missions.toutes(com.fretoptim.mission.MissionResource.statut(statut), page, size);
     }
 
     @GET

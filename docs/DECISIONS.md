@@ -118,6 +118,16 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | LF-3 | Routes d'administration regroupées : `/api/admin/pilotage/*` (tableau de bord, utilisateurs) et `/api/admin/supervision/*` (offres, missions, incidents, évaluations, notifications). |
 | LG-1 | Tableaux de bord chargeur / transporteur calculés à partir des API réelles (aucune donnée fictive) ; statistiques admin en tuiles et tableaux (pas de graphique coloré). |
 
+## Choix techniques faits pendant le lot H – sécurité
+
+| # | Choix |
+|---|---|
+| LH-1 | En-têtes sur toutes les réponses de l'API : `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Content-Security-Policy: default-src 'none'`, `Cache-Control: no-store`. |
+| LH-2 | Limite de connexion : 5 échecs pour un même e-mail en 15 minutes → 429 pendant le reste de la fenêtre (mémoire du serveur, remise à zéro par une connexion réussie). |
+| LH-3 | Pas de CORS : en développement, Vite sert l'interface et relaie `/api` (même origine). En production, servir le frontend et l'API sur la même origine, en HTTPS. |
+| LH-4 | Jeton conservé dans `sessionStorage` (perdu à la fermeture de l'onglet) ; protection XSS assurée par React (aucun HTML injecté) et la CSP de l'API. |
+| LH-5 | `/api/health` reste public (nom et version de la base exposés) pour la démonstration ; à restreindre en déploiement réel. |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

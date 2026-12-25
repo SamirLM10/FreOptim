@@ -100,7 +100,7 @@ public class DemandeResource {
 
     /** POST /api/transport-requests/{id}/offers : offre d'un transporteur validé (RM1, RM2). */
     @POST
-    @Path("/{id}/offers")
+    @Path("/{id:[0-9]+}/offers")
     @RolesAllowed(Role.N_TRANSPORTEUR)
     @Consumes(MediaType.APPLICATION_JSON)
     public Response proposer(@PathParam("id") long id, OffreDtos.OffreRequest r) {
@@ -109,14 +109,14 @@ public class DemandeResource {
 
     /** GET /api/transport-requests/{id}/offers : offres reçues (chargeur propriétaire, admin), triées par prix. */
     @GET
-    @Path("/{id}/offers")
+    @Path("/{id:[0-9]+}/offers")
     @RolesAllowed({Role.N_CHARGEUR, Role.N_ADMIN})
     public List<OffreDtos.OffreDto> offresRecues(@PathParam("id") long id) {
         return offres.offresDeDemande(Appelant.id(securite), id);
     }
 
     @PUT
-    @Path("/{id}")
+    @Path("/{id:[0-9]+}")
     @Consumes(MediaType.APPLICATION_JSON)
     public DemandeDto modifier(@PathParam("id") long id, DemandeRequest r) {
         return service.modifier(Appelant.id(securite), id, validator.valider(r));
@@ -124,7 +124,7 @@ public class DemandeResource {
 
     /** POST /api/transport-requests/{id}/cancel : annulation (D7), 409 si elle n'est plus possible. */
     @POST
-    @Path("/{id}/cancel")
+    @Path("/{id:[0-9]+}/cancel")
     public DemandeDto annuler(@PathParam("id") long id) {
         return service.annuler(Appelant.id(securite), id);
     }

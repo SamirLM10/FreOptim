@@ -29,12 +29,22 @@ public class AuthService {
     @Inject
     JwtService jwtService;
 
+    @Inject
+    com.fretoptim.securite.LimiteConnexion limite;
+
     public ConnexionResponse connecter(ConnexionRequest requete) {
+        String cle = Utilisateur.normaliserEmail(requete.email());
+        if (limite.bloque(cle, java.time.Instant.now())) {
+            throw new ApiException(429, "TROP_DE_TENTATIVES",
+                    "Trop de tentatives de connexion échouées. Réessayez dans 15 minutes.", null);
+        }
         Optional<Utilisateur> trouve = trouverParEmail(requete.email());
         String hash = trouve.map(Utilisateur::getMotDePasseHash).orElse(null);
         if (!passwordService.verifier(requete.motDePasse(), hash)) {
+            limite.echec(cle, java.time.Instant.now());
             throw ApiException.unauthorized("IDENTIFIANTS_INVALIDES", IDENTIFIANTS_INVALIDES);
         }
+        limite.succes(cle);
         Utilisateur u = trouve.get();
         if (!u.isActif()) {
             throw ApiException.forbidden("COMPTE_DESACTIVE", "Ce compte est désactivé.");

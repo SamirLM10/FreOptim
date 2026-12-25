@@ -6,7 +6,9 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1
 #   ... -Classe DemandeIT   : seulement cette classe d'integration (pendant le developpement d'un lot)
 
-param([string]$Classe)
+#   ... -SmtpEnPanne        : WildFly avec un serveur SMTP injoignable (active NotificationEchecIT)
+
+param([string]$Classe, [switch]$SmtpEnPanne)
 
 . "$PSScriptRoot\env.ps1"
 $root = $script:ProjectRoot
@@ -20,7 +22,12 @@ if (Get-NetTCPConnection -State Listen -LocalPort 9990 -ErrorAction SilentlyCont
     powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "stop-wildfly.ps1") | Out-Null
     for ($i = 0; $i -lt 30 -and (Get-NetTCPConnection -State Listen -LocalPort 8080, 9990 -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
 }
-powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "start-wildfly.ps1") -Test
+if ($SmtpEnPanne) {
+    powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "start-wildfly.ps1") -Test -SmtpEnPanne
+    $env:FRETOPTIM_MAIL_MODE = "smtp"   # lu par NotificationEchecIT
+} else {
+    powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "start-wildfly.ps1") -Test
+}
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 $code = 1

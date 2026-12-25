@@ -21,6 +21,10 @@ public class UnexpectedExceptionMapper implements ExceptionMapper<Throwable> {
             if (t instanceof ApiException api) {
                 return new ApiExceptionMapper().toResponse(api);
             }
+            // Corps JSON du mauvais type (ex. un tableau au lieu d'un objet) : JsonbException enveloppée par RESTEasy.
+            if (t instanceof jakarta.json.bind.JsonbException) {
+                return new JsonbExceptionMapper().toResponse((jakarta.json.bind.JsonbException) t);
+            }
             // Conflit de concurrence : verrou optimiste (@Version), verrou pessimiste, ou contrainte PostgreSQL
             // (23505 unicité, 23P01 exclusion = double réservation d'un camion).
             boolean conflit = t instanceof jakarta.persistence.OptimisticLockException

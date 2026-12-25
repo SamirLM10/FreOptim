@@ -3,7 +3,9 @@
 
 #   ... -Test : utilise la base de test (FRETOPTIM_DB_TEST_NAME) au lieu de la base principale.
 
-param([switch]$Test)
+#   ... -SmtpEnPanne : mode e-mail SMTP vers un serveur injoignable (test « un échec d'e-mail ne bloque rien »).
+
+param([switch]$Test, [switch]$SmtpEnPanne)
 
 . "$PSScriptRoot\env.ps1"
 Assert-EnvVar "FRETOPTIM_WILDFLY_HOME"
@@ -14,6 +16,13 @@ if ($Test) {
     Assert-EnvVar "FRETOPTIM_DB_TEST_NAME"
     $env:FRETOPTIM_DB_URL = "jdbc:postgresql://$($env:FRETOPTIM_DB_HOST):$($env:FRETOPTIM_DB_PORT)/$($env:FRETOPTIM_DB_TEST_NAME)"
     Write-Host "-> Mode TEST : base $($env:FRETOPTIM_DB_TEST_NAME)" -ForegroundColor Yellow
+}
+
+if ($SmtpEnPanne) {
+    $env:FRETOPTIM_MAIL_MODE = "smtp"
+    $env:FRETOPTIM_SMTP_HOST = "127.0.0.1"
+    $env:FRETOPTIM_SMTP_PORT = "9"
+    Write-Host "-> E-mails : SMTP volontairement injoignable (127.0.0.1:9)" -ForegroundColor Yellow
 }
 
 $busy = Get-NetTCPConnection -State Listen -LocalPort 8080, 9990 -ErrorAction SilentlyContinue
