@@ -14,6 +14,7 @@ $dbName = $env:FRETOPTIM_DB_NAME
 if ($Test) { $dbName = $env:FRETOPTIM_DB_TEST_NAME }
 $psql = Join-Path $env:FRETOPTIM_PG_BIN "psql.exe"
 $env:PGPASSWORD = $env:FRETOPTIM_DB_PASSWORD
+$env:PGCLIENTENCODING = "UTF8"   # les fichiers de migration sont en UTF-8
 $common = @("-h", $env:FRETOPTIM_DB_HOST, "-p", $env:FRETOPTIM_DB_PORT, "-U", $env:FRETOPTIM_DB_USER, "-d", $dbName, "-v", "ON_ERROR_STOP=1", "-q")
 
 try {

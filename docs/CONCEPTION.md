@@ -804,6 +804,12 @@ Chaque hypothèse ci-dessous est une **proposition**. Réponds par « OK » ou d
 
 ## 11. Découpage du travail en lots
 
+> **Numérotation réellement suivie** (demandes de l'équipe) :
+> - **Lot 0** = lot 0 ci-dessous (squelette) — fait ;
+> - **Lot 1** = lots 1 et 2 ci-dessous + validation des entreprises du lot 3 + frontend minimal (connexion, inscription, espaces, page admin) — fait ;
+> - **Lot 2** = reste du lot 3 : pièces justificatives paramétrables, dépôt sécurisé, validation des documents, nouvelle soumission après refus (H15) ;
+> - lots suivants : référentiels, flotte, demandes, matching, offres, missions, évaluations, notifications, statistiques, frontend complet, carte, livraison (ordre du tableau ci-dessous).
+
 Chaque lot suit le même cycle :
 1. annoncer les fichiers concernés et les tests prévus ;
 2. coder ;

@@ -1,6 +1,7 @@
 package com.fretoptim.health;
 
 import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -25,6 +26,7 @@ import java.util.logging.Logger;
  */
 @Path("/health")
 @RequestScoped
+@PermitAll
 public class HealthResource {
 
     private static final Logger LOG = Logger.getLogger(HealthResource.class.getName());

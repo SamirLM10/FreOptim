@@ -29,6 +29,17 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 5. **Modèle de la fiche du projet** (où le trouver) et **format de l'archive** (`FretOptim.zip` ?).
 6. **Règles légales et d'assurance** applicables au Maroc en cas de sinistre, et informations obligatoires à enregistrer sur un incident (D10).
 
+## Choix techniques faits pendant le lot 1 (absents du cahier, à refuser si besoin)
+
+| # | Choix |
+|---|---|
+| L1-1 | Mot de passe : 8 à 128 caractères (accepte `ENSIASD2026`). |
+| L1-2 | La déconnexion révoque le jeton côté serveur (table `jeton_revoque`) ; le rôle est relu en base à chaque requête. |
+| L1-3 | L'inscription et la création des comptes de démonstration sont aussi tracées dans le journal d'audit. |
+| L1-4 | La table `ville` et 6 villes de démonstration (Agadir, Casablanca, Rabat, Marrakech, Fès, Tanger) sont créées dès le lot 1, car l'inscription en a besoin. |
+| L1-5 | Endpoint sans annotation de sécurité = refusé par défaut (401 ou 403). |
+| L1-6 | Tests d'intégration exécutés sur la base `fretoptim_test` (script `scripts/run-integration-tests.ps1`). |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

@@ -8,7 +8,7 @@ Mini-projet Jakarta EE – ENSIASD, 2026–2027.
 - Base : **PostgreSQL 19**.
 - Installation et lancement **en local, sans Docker**.
 
-> État actuel : **lot 0 (squelette)**. Seul le contrôle de santé `GET /api/health` existe ; les fonctionnalités métier arrivent dans les lots suivants (voir `docs/CONCEPTION.md`, section 11).
+> État actuel : **lot 1** — inscription, connexion/déconnexion, rôles, validation des entreprises par l'administrateur, journal d'audit. Les lots suivants sont décrits dans `docs/CONCEPTION.md`, section 11.
 
 ## Documentation
 | Fichier | Contenu |
@@ -73,6 +73,30 @@ cd frontend; npm run dev                                               # http://
 > ⚠️ WildFly doit être lancé avec `scripts\start-wildfly.ps1` : c'est ce script qui transmet les variables de `.env` à la datasource.
 > Ne pas lancer en même temps un autre WildFly (ports 8080 et 9990).
 
+## Tests
+```powershell
+cd backend; mvn package; cd ..                                                 # tests unitaires seuls
+powershell -ExecutionPolicy Bypass -File scripts\run-integration-tests.ps1     # unitaires + intégration
+```
+`run-integration-tests.ps1` redémarre WildFly sur la base **`fretoptim_test`**, déploie, lance `mvn verify -Pintegration`, puis arrête WildFly. Relancer ensuite `start-wildfly.ps1` pour revenir sur la base principale.
+
+## API disponible (lot 1)
+| Méthode | Route | Accès |
+|---|---|---|
+| GET | `/api/health` | public |
+| GET | `/api/cities` | public |
+| POST | `/api/auth/register` | public (CHARGEUR ou TRANSPORTEUR, jamais ADMIN) |
+| POST | `/api/auth/login` | public |
+| POST | `/api/auth/logout` | connecté (le jeton est révoqué côté serveur) |
+| GET | `/api/auth/me` | connecté |
+| GET | `/api/admin/companies?statut=EN_ATTENTE` | ADMIN |
+| GET | `/api/admin/companies/{id}` | ADMIN |
+| POST | `/api/admin/companies/{id}/validate` | ADMIN |
+| POST | `/api/admin/companies/{id}/reject` (corps `{"motif": "..."}`, obligatoire) | ADMIN |
+| GET | `/api/admin/audit` | ADMIN |
+
+Authentification : en-tête `Authorization: Bearer <jeton>` (jeton renvoyé par `/api/auth/login`, valable 8 h).
+
 ## Arrêt
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\stop-wildfly.ps1
@@ -93,13 +117,14 @@ Le serveur Vite s'arrête avec `Ctrl+C`.
 ## Dépannage
 | Problème | Solution |
 |---|---|
-| `PKIX path building failed` avec Maven | Un antivirus ou un VPN intercepte le HTTPS. `setup-wildfly.ps1` se replie automatiquement sur `curl.exe`, avec vérification SHA-1. |
+| `PKIX path building failed` avec Maven | Un antivirus ou un VPN intercepte le HTTPS. `backend/.mvn/jvm.config` fait utiliser à Maven les certificats de Windows (`Windows-ROOT`) ; lancer Maven depuis `backend/` ou avec `-f backend/pom.xml`. |
+| Connexion toujours refusée (401) alors que le jeton est fourni | Vérifier `integrated-jaspi=false` sur le domaine `other` d'Undertow (appliqué par `setup-wildfly.ps1`). |
 | `/api/health` renvoie 503 | PostgreSQL arrêté, ou WildFly lancé sans `start-wildfly.ps1` (variables absentes). |
 | Ports 8080/9990 occupés | Arrêter l'autre WildFly. |
 | `fe_sendauth: no password supplied` | Mot de passe absent ou faux dans `.env`. |
 
 ## Comptes de démonstration (consignes ENSIASD, section 18.2)
-Créés à partir du lot 1, uniquement si `FRETOPTIM_DEMO_ACCOUNTS=true`. Mot de passe commun `ENSIASD2026`, stocké haché.
+Créés automatiquement au démarrage de l'application si `FRETOPTIM_DEMO_ACCOUNTS=true` (sans doublon au redémarrage), et **désactivés** si la variable vaut `false`. Mot de passe commun `ENSIASD2026`, stocké haché. Les comptes CHARGEUR et TRANSPORTEUR sont rattachés à des entreprises de démonstration déjà validées. Le login est insensible aux majuscules.
 
 | Rôle | Login |
 |---|---|

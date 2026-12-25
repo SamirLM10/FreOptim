@@ -18,6 +18,11 @@
         <jakartaee-api.version>10.0.0</jakartaee-api.version>
         <!-- Pilote JDBC installé dans WildFly par scripts/setup-wildfly.ps1 (pas embarqué dans le WAR). -->
         <postgresql.version>42.7.15</postgresql.version>
+        <junit.version>5.12.2</junit.version>
+        <parsson.version>1.1.7</parsson.version>
+        <surefire.version>3.5.2</surefire.version>
+        <!-- URL de l'application testee par les tests d'integration (profil "integration") -->
+        <it.baseUrl>http://localhost:8080/fretoptim</it.baseUrl>
     </properties>
 
     <dependencies>
@@ -27,6 +32,21 @@
             <artifactId>jakarta.jakartaee-api</artifactId>
             <version>${jakartaee-api.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Implementation JSON-P pour lire les reponses dans les tests d'integration -->
+        <dependency>
+            <groupId>org.eclipse.parsson</groupId>
+            <artifactId>parsson</artifactId>
+            <version>${parsson.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -46,6 +66,42 @@
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
+            <!-- Tests unitaires (*Test.java) : executes a chaque "mvn package" -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire.version}</version>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Tests d'integration (*IT.java) contre un WildFly demarre :
+             mvn verify -Pintegration  (voir scripts/run-integration-tests.ps1) -->
+        <profile>
+            <id>integration</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>${surefire.version}</version>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <it.baseUrl>${it.baseUrl}</it.baseUrl>
+                            </systemPropertyVariables>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

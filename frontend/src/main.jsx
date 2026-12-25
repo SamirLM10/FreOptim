@@ -1,10 +1,42 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext.jsx'
+import Layout from './components/Layout.jsx'
+import RouteProtegee from './components/RouteProtegee.jsx'
+import Accueil from './pages/Accueil.jsx'
+import Connexion from './pages/Connexion.jsx'
+import Inscription from './pages/Inscription.jsx'
+import EspaceEntreprise from './pages/EspaceEntreprise.jsx'
+import AdminEntreprises from './pages/AdminEntreprises.jsx'
+import AdminAudit from './pages/AdminAudit.jsx'
+import { AccesInterdit, PageIntrouvable } from './pages/Erreurs.jsx'
 import HealthPage from './HealthPage.jsx'
 import './styles.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <HealthPage />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Accueil />} />
+            <Route path="/connexion" element={<Connexion />} />
+            <Route path="/inscription" element={<Inscription />} />
+            <Route path="/chargeur" element={
+              <RouteProtegee roles={['CHARGEUR']}><EspaceEntreprise role="CHARGEUR" /></RouteProtegee>} />
+            <Route path="/transporteur" element={
+              <RouteProtegee roles={['TRANSPORTEUR']}><EspaceEntreprise role="TRANSPORTEUR" /></RouteProtegee>} />
+            <Route path="/admin" element={
+              <RouteProtegee roles={['ADMIN']}><AdminEntreprises /></RouteProtegee>} />
+            <Route path="/admin/audit" element={
+              <RouteProtegee roles={['ADMIN']}><AdminAudit /></RouteProtegee>} />
+            <Route path="/acces-interdit" element={<AccesInterdit />} />
+            <Route path="/sante" element={<HealthPage />} />
+            <Route path="*" element={<PageIntrouvable />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   </StrictMode>,
 )

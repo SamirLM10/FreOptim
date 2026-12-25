@@ -1,10 +1,20 @@
 # Demarre WildFly avec les variables du fichier .env (dans une nouvelle fenetre).
 #   powershell -ExecutionPolicy Bypass -File scripts\start-wildfly.ps1
 
+#   ... -Test : utilise la base de test (FRETOPTIM_DB_TEST_NAME) au lieu de la base principale.
+
+param([switch]$Test)
+
 . "$PSScriptRoot\env.ps1"
 Assert-EnvVar "FRETOPTIM_WILDFLY_HOME"
 Assert-EnvVar "FRETOPTIM_DB_URL"
 Assert-EnvVar "FRETOPTIM_DB_PASSWORD"
+
+if ($Test) {
+    Assert-EnvVar "FRETOPTIM_DB_TEST_NAME"
+    $env:FRETOPTIM_DB_URL = "jdbc:postgresql://$($env:FRETOPTIM_DB_HOST):$($env:FRETOPTIM_DB_PORT)/$($env:FRETOPTIM_DB_TEST_NAME)"
+    Write-Host "-> Mode TEST : base $($env:FRETOPTIM_DB_TEST_NAME)" -ForegroundColor Yellow
+}
 
 $busy = Get-NetTCPConnection -State Listen -LocalPort 8080, 9990 -ErrorAction SilentlyContinue
 if ($busy) {
