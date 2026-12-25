@@ -2,7 +2,7 @@
 // 12 t de tomates d'Agadir à Casablanca, camion frigorifique de 20 t, matching, offre, acceptation,
 // mission, livraison, évaluation.
 import { expect, test } from '@playwright/test'
-import { ADMIN, CHARGEUR, TRANSPORTEUR, api, choisir, connexion, deconnexion, jeton, jour, neutraliserPiecesCamion, surveillerConsole, unique } from './outils.js'
+import { ADMIN, CHARGEUR, TRANSPORTEUR, api, choisir, connexion, deconnexion, jeton, jour, menu, neutraliserPiecesCamion, surveillerConsole, unique } from './outils.js'
 
 test('scénario complet : tomates Agadir → Casablanca', async ({ page, request }) => {
   const erreurs = surveillerConsole(page)
@@ -23,7 +23,7 @@ test('scénario complet : tomates Agadir → Casablanca', async ({ page, request
 
   // 1. Transporteur : camion frigorifique de 20 t et disponibilité à Agadir
   await connexion(page, TRANSPORTEUR)
-  await page.getByRole('link', { name: 'Camions' }).click()
+  await menu(page, 'Camions').click()
   await page.getByLabel('Immatriculation').fill(immat)
   await choisir(page, 'Type de camion', 'frigorifique')
   await choisir(page, 'Ville actuelle', 'Agadir')
@@ -32,7 +32,7 @@ test('scénario complet : tomates Agadir → Casablanca', async ({ page, request
   await page.getByRole('button', { name: 'Ajouter le camion' }).click()
   await expect(page.getByText(`Camion ${immat} ajouté.`)).toBeVisible()
 
-  await page.getByRole('link', { name: 'Disponibilités' }).click()
+  await menu(page, 'Disponibilités').click()
   await choisir(page, 'Camion', immat)
   await page.getByLabel('Du *', { exact: true }).fill(jour(0))
   await page.getByLabel('Au *', { exact: true }).fill(jour(5))
@@ -42,7 +42,7 @@ test('scénario complet : tomates Agadir → Casablanca', async ({ page, request
 
   // 2. Chargeur : publication de la demande (formulaire en 3 étapes)
   await connexion(page, CHARGEUR)
-  await page.getByRole('link', { name: 'Nouvelle demande' }).first().click()
+  await menu(page, 'Nouvelle demande').click()
   await choisir(page, 'Catégorie de marchandise', 'périssable')
   await page.getByLabel('Description de la marchandise').fill(marchandise)
   await page.getByLabel('Poids (kg)').fill('12000')
@@ -59,7 +59,7 @@ test('scénario complet : tomates Agadir → Casablanca', async ({ page, request
 
   // 3. Transporteur : matching expliqué et offre
   await connexion(page, TRANSPORTEUR)
-  await page.getByRole('link', { name: 'Demandes compatibles' }).click()
+  await menu(page, 'Demandes compatibles').click()
   const carte = page.locator('article.carte-demande', { hasText: marchandise })
   await expect(carte).toBeVisible()
   await carte.getByRole('button', { name: 'Voir le détail et proposer un prix' }).click()
@@ -74,7 +74,7 @@ test('scénario complet : tomates Agadir → Casablanca', async ({ page, request
 
   // 4. Chargeur : comparaison et acceptation (une seule transaction, mission créée)
   await connexion(page, CHARGEUR)
-  await page.getByRole('link', { name: 'Mes demandes' }).click()
+  await menu(page, 'Mes demandes').click()
   const ligne = page.locator('tbody tr', { hasText: marchandise })
   await ligne.getByRole('button', { name: 'Détail' }).click()
   const offre = page.locator('tbody tr', { hasText: '4 500 MAD' }).first()
@@ -84,7 +84,7 @@ test('scénario complet : tomates Agadir → Casablanca', async ({ page, request
 
   // 5. Transporteur : chauffeur, chargement, transit (carte avec position simulée), livraison
   await connexion(page, TRANSPORTEUR)
-  await page.getByRole('link', { name: 'Missions' }).click()
+  await menu(page, 'Missions').click()
   await page.locator('tbody tr', { hasText: marchandise }).getByRole('link', { name: 'Suivre' }).click()
   await choisir(page, "Chauffeur (vérifié par l'admin)", 'Said Amrani')
   await page.getByRole('button', { name: 'Affecter' }).click()

@@ -39,20 +39,26 @@ public class ValidationEntrepriseService {
     @jakarta.inject.Inject
     ChauffeurService chauffeurs;
 
-    public PageDto<EntrepriseAdminDto> lister(StatutValidation statut, int page, int size) {
+    public PageDto<EntrepriseAdminDto> lister(StatutValidation statut, String recherche, int page, int size) {
         int p = PageDto.page(page);
         int s = PageDto.size(size);
-        String filtre = statut == null ? "" : " WHERE e.statut = :statut";
+        String q = recherche == null || recherche.isBlank() ? null : "%" + recherche.trim().toLowerCase(java.util.Locale.ROOT) + "%";
+        String filtre = " WHERE 1 = 1" + (statut == null ? "" : " AND e.statut = :statut")
+                + (q == null ? "" : " AND (lower(e.raisonSociale) LIKE :q OR lower(e.numeroRC) LIKE :q)");
 
-        TypedQuery<Entreprise> q = em.createQuery(
+        TypedQuery<Entreprise> requete = em.createQuery(
                 "SELECT e FROM Entreprise e JOIN FETCH e.ville" + filtre + " ORDER BY e.dateCreation ASC, e.id ASC",
                 Entreprise.class);
         TypedQuery<Long> c = em.createQuery("SELECT COUNT(e) FROM Entreprise e" + filtre, Long.class);
         if (statut != null) {
-            q.setParameter("statut", statut);
+            requete.setParameter("statut", statut);
             c.setParameter("statut", statut);
         }
-        List<EntrepriseAdminDto> items = q.setFirstResult(p * s).setMaxResults(s).getResultStream()
+        if (q != null) {
+            requete.setParameter("q", q);
+            c.setParameter("q", q);
+        }
+        List<EntrepriseAdminDto> items = requete.setFirstResult(p * s).setMaxResults(s).getResultStream()
                 .map(EntrepriseAdminDto::resume)
                 .toList();
         return new PageDto<>(items, c.getSingleResult(), p, s);

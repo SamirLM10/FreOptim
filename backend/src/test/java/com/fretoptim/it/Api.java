@@ -49,6 +49,11 @@ final class Api {
         return envoyer(b, jeton);
     }
 
+    static Reponse patch(String chemin, String jeton, String json) {
+        return envoyer(HttpRequest.newBuilder(URI.create(BASE + chemin))
+                .method("PATCH", HttpRequest.BodyPublishers.ofString(json)).header("Content-Type", "application/json"), jeton);
+    }
+
     static Reponse delete(String chemin, String jeton) {
         return envoyer(HttpRequest.newBuilder(URI.create(BASE + chemin)).DELETE(), jeton);
     }

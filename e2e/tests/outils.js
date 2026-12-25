@@ -47,6 +47,9 @@ export async function deconnexion(page) {
   await expect(page.getByText('Vous êtes déconnecté.')).toBeVisible()
 }
 
+/** Lien du menu de navigation principal (nom exact). */
+export const menu = (page, nom) => page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: nom, exact: true })
+
 /** Appels API directs (préparation de données) avec un jeton. */
 export async function jeton(request, email, motDePasse = MDP_DEMO) {
   const r = await request.post('/api/auth/login', { data: { email, motDePasse } })

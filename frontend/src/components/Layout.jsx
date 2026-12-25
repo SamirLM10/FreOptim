@@ -4,21 +4,23 @@ import { LIBELLES_ROLE } from './ui.jsx'
 
 const NAVIGATION = {
   ADMIN: [
-    { to: '/admin', label: 'Entreprises', end: true },
+    { to: '/admin', label: 'Tableau de bord', end: true },
+    { to: '/admin/entreprises', label: 'Entreprises' },
     { to: '/admin/demandes', label: 'Demandes' },
     { to: '/admin/supervision', label: 'Supervision' },
+    { to: '/admin/utilisateurs', label: 'Utilisateurs' },
     { to: '/admin/referentiels', label: 'Référentiels' },
-    { to: '/admin/audit', label: "Journal d'audit" },
+    { to: '/admin/audit', label: 'Audit' },
   ],
   CHARGEUR: [
-    { to: '/chargeur', label: 'Mon espace', end: true },
+    { to: '/chargeur', label: 'Tableau de bord', end: true },
     { to: '/chargeur/demandes/nouvelle', label: 'Nouvelle demande' },
     { to: '/chargeur/demandes', label: 'Mes demandes', end: true },
     { to: '/chargeur/missions', label: 'Suivi' },
     { to: '/chargeur/evaluations', label: 'Évaluations' },
   ],
   TRANSPORTEUR: [
-    { to: '/transporteur', label: 'Mon espace', end: true },
+    { to: '/transporteur', label: 'Tableau de bord', end: true },
     { to: '/transporteur/demandes', label: 'Demandes compatibles' },
     { to: '/transporteur/offres', label: 'Mes offres' },
     { to: '/transporteur/missions', label: 'Missions' },
@@ -65,6 +67,8 @@ export default function Layout() {
             </>
           ) : (
             <>
+              <a href="/#presentation" className="lien-entete">Présentation</a>
+              <a href="/#fonctionnement" className="lien-entete">Fonctionnement</a>
               <Link to="/connexion" className="bouton bouton-secondaire">Connexion</Link>
               <Link to="/inscription" className="bouton">Inscription</Link>
             </>

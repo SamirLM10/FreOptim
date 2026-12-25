@@ -6,7 +6,7 @@ export default function Accueil() {
   if (utilisateur) return <Navigate to={espaceDuRole(utilisateur.role)} replace />
 
   return (
-    <section className="accueil">
+    <section className="accueil" id="presentation">
       <h1>Le fret routier, sans trajets à vide.</h1>
       <p className="accroche">
         FretOptim met en relation les <strong>chargeurs</strong> qui ont des marchandises à transporter et les{' '}
@@ -16,6 +16,7 @@ export default function Accueil() {
         <Link to="/inscription" className="bouton">Inscrire mon entreprise</Link>
         <Link to="/connexion" className="bouton bouton-secondaire">Se connecter</Link>
       </div>
+      <h2 id="fonctionnement" className="titre-section">Comment ça marche</h2>
       <div className="cartes-3">
         <article className="carte">
           <h2>1. Inscription</h2>
@@ -23,14 +24,18 @@ export default function Accueil() {
         </article>
         <article className="carte">
           <h2>2. Mise en relation</h2>
-          <p>Les demandes de transport sont rapprochées des camions compatibles, selon des règles claires.</p>
+          <p>Le chargeur publie sa demande ; les camions compatibles (type, capacité, ville, dates, disponibilité) sont trouvés par des règles claires et les transporteurs proposent un prix.</p>
         </article>
         <article className="carte">
           <h2>3. Suivi</h2>
-          <p>L'offre acceptée devient une mission suivie jusqu'à la livraison, puis évaluée.</p>
+          <p>Le chargeur compare les offres et en accepte une : elle devient une mission suivie statut par statut jusqu'à la livraison, puis évaluée.</p>
         </article>
       </div>
-      <p className="note">Version en cours de construction : les étapes 2 et 3 arrivent dans les prochains lots.</p>
+      <div className="cartes-3 espace-haut">
+        <article className="carte"><h2>Pour les chargeurs</h2><p>Un seul espace pour publier, comparer les prix et suivre les expéditions.</p></article>
+        <article className="carte"><h2>Pour les transporteurs</h2><p>Des demandes compatibles avec vos camions, moins de trajets à vide.</p></article>
+        <article className="carte"><h2>Confiance</h2><p>Entreprises, chauffeurs et documents vérifiés par l'administrateur ; historique traçable.</p></article>
+      </div>
     </section>
   )
 }

@@ -13,6 +13,8 @@ const TAILLE = 20
 
 export default function AdminEntreprises() {
   const [statut, setStatut] = useState('EN_ATTENTE')
+  const [saisie, setSaisie] = useState('')
+  const [recherche, setRecherche] = useState('')
   const [page, setPage] = useState(0)
   const [donnees, setDonnees] = useState(null)
   const [erreur, setErreur] = useState(null)
@@ -23,12 +25,12 @@ export default function AdminEntreprises() {
     setErreur(null)
     setDonnees(null)
     try {
-      const filtre = statut ? `statut=${statut}&` : ''
+      const filtre = (statut ? `statut=${statut}&` : '') + (recherche ? `q=${encodeURIComponent(recherche)}&` : '')
       setDonnees(await api(`/admin/companies?${filtre}page=${page}&size=${TAILLE}`))
     } catch (e) {
       setErreur(e)
     }
-  }, [statut, page])
+  }, [statut, page, recherche])
 
   useEffect(() => {
     charger()
@@ -66,6 +68,13 @@ export default function AdminEntreprises() {
           </button>
         ))}
       </div>
+
+      <form className="recherche" role="search" onSubmit={(e) => { e.preventDefault(); setPage(0); setRecherche(saisie.trim()) }}>
+        <label className="sr-only" htmlFor="recherche-entreprise">Rechercher une entreprise</label>
+        <input id="recherche-entreprise" type="search" placeholder="Raison sociale ou n° RC" value={saisie} onChange={(e) => setSaisie(e.target.value)} />
+        <button type="submit" className="bouton bouton-secondaire">Rechercher</button>
+        {recherche && <button type="button" className="bouton bouton-secondaire" onClick={() => { setSaisie(''); setRecherche('') }}>Effacer</button>}
+      </form>
 
       {message && <Alerte type={message.type}>{message.texte}</Alerte>}
       {erreur && (

@@ -101,6 +101,20 @@ class AdminEntrepriseIT {
     }
 
     @Test
+    void rechercheParRaisonSocialeOuNumeroRC() {
+        String suffixe = Api.suffixeUnique();
+        long id = inscrire("CHARGEUR", suffixe);
+        String admin = Api.jeton(Api.ADMIN, Api.MDP_DEMO);
+        for (String q : new String[]{"it chargeur " + suffixe, "IT-RC-" + suffixe.toUpperCase()}) {
+            Api.Reponse r = Api.get("/admin/companies?q=" + java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8), admin);
+            assertEquals(200, r.status());
+            assertEquals(1, r.json().getJsonNumber("total").longValue(), q);
+            assertEquals(id, r.json().getJsonArray("items").getJsonObject(0).getJsonNumber("id").longValue());
+        }
+        assertEquals(0, Api.get("/admin/companies?q=introuvable-xyz-" + suffixe, admin).json().getJsonNumber("total").longValue());
+    }
+
+    @Test
     void entrepriseInexistanteEtStatutInconnu() {
         String admin = Api.jeton(Api.ADMIN, Api.MDP_DEMO);
         assertEquals(404, Api.get("/admin/companies/999999999", admin).status());

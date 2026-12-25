@@ -109,6 +109,15 @@ Décisions prises par l'équipe le 2026-12-25. Elles complètent le cahier des c
 | LE-1 | Carte : Leaflet + tuiles OpenStreetMap ; trajet en ligne droite (pas d'itinéraire routier) ; position simulée : départ (ATTRIBUEE/CHARGEE), interpolée entre les dates prévues (EN_TRANSIT, bornée 10–90 %), arrivée (LIVREE/CLOTUREE), toujours marquée « simulée ». |
 | LE-2 | E-mails : événement CDI traité après validation de la transaction (AFTER_SUCCESS), en arrière-plan (ManagedExecutorService), chaque envoi dans sa propre transaction ; mode `log` par défaut (aucun envoi réel, notification enregistrée dans la table `notification`, consultable par l'admin). |
 
+## Choix techniques faits pendant les lots F et G
+
+| # | Choix |
+|---|---|
+| LF-1 | Taux d'attribution = demandes attribuées ou clôturées ÷ demandes hors annulées. |
+| LF-2 | L'admin peut désactiver / réactiver un compte (jamais le sien) ; un compte désactivé ne peut plus se connecter et ses jetons sont refusés. |
+| LF-3 | Routes d'administration regroupées : `/api/admin/pilotage/*` (tableau de bord, utilisateurs) et `/api/admin/supervision/*` (offres, missions, incidents, évaluations, notifications). |
+| LG-1 | Tableaux de bord chargeur / transporteur calculés à partir des API réelles (aucune donnée fictive) ; statistiques admin en tuiles et tableaux (pas de graphique coloré). |
+
 ## Conception validée
 
 Le 2026-12-25, l'équipe a validé `docs/CONCEPTION.md`, y compris les hypothèses **H1 à H20** (section 10). Elles tranchent les points ci-dessous et ont désormais valeur de décision. H20 (données de test multi-entreprises) reste aussi à confirmer par l'enseignant (point 3 ci-dessus).

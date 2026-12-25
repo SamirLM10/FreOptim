@@ -36,9 +36,10 @@ public class AdminEntrepriseResource {
     /** GET /api/admin/companies?statut=EN_ATTENTE&page=0&size=20 (statut facultatif). */
     @GET
     public PageDto<EntrepriseAdminDto> lister(@QueryParam("statut") String statut,
+                                              @QueryParam("q") String recherche,
                                               @QueryParam("page") @DefaultValue("0") int page,
                                               @QueryParam("size") @DefaultValue("20") int size) {
-        return service.lister(statut(statut), page, size);
+        return service.lister(statut(statut), recherche, page, size);
     }
 
     @GET

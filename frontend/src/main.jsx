@@ -15,6 +15,9 @@ import Camions from './pages/transporteur/Camions.jsx'
 import MesDemandes from './pages/chargeur/MesDemandes.jsx'
 import FormulaireDemande from './pages/chargeur/FormulaireDemande.jsx'
 import AdminDemandes from './pages/AdminDemandes.jsx'
+import AdminTableauDeBord from './pages/admin/AdminTableauDeBord.jsx'
+import AdminUtilisateurs from './pages/admin/AdminUtilisateurs.jsx'
+import AdminSupervision from './pages/admin/AdminSupervision.jsx'
 import Missions from './pages/Missions.jsx'
 import MissionDetail from './pages/MissionDetail.jsx'
 import MesEvaluations from './pages/MesEvaluations.jsx'
@@ -68,7 +71,13 @@ createRoot(document.getElementById('root')).render(
             <Route path="/transporteur/disponibilites" element={
               <RouteProtegee roles={['TRANSPORTEUR']}><Disponibilites /></RouteProtegee>} />
             <Route path="/admin" element={
+              <RouteProtegee roles={['ADMIN']}><AdminTableauDeBord /></RouteProtegee>} />
+            <Route path="/admin/entreprises" element={
               <RouteProtegee roles={['ADMIN']}><AdminEntreprises /></RouteProtegee>} />
+            <Route path="/admin/utilisateurs" element={
+              <RouteProtegee roles={['ADMIN']}><AdminUtilisateurs /></RouteProtegee>} />
+            <Route path="/admin/supervision" element={
+              <RouteProtegee roles={['ADMIN']}><AdminSupervision /></RouteProtegee>} />
             <Route path="/admin/referentiels" element={
               <RouteProtegee roles={['ADMIN']}><AdminReferentiels /></RouteProtegee>} />
             <Route path="/admin/types-pieces" element={<Navigate to="/admin/referentiels?onglet=pieces" replace />} />

@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { api } from '../api/client.js'
 import { useAuth } from '../auth/AuthContext.jsx'
+import Indicateurs from '../components/Indicateurs.jsx'
 import PiecesJustificatives from '../components/PiecesJustificatives.jsx'
 import { Alerte, BadgeStatut } from '../components/ui.jsx'
 
-/** Espace simple du chargeur ou du transporteur (lot 1) : profil et statut de validation de l'entreprise. */
+/** Tableau de bord du chargeur ou du transporteur : indicateurs, statut de l'entreprise, profil, pièces. */
 export default function EspaceEntreprise({ role }) {
   const { utilisateur, rafraichir } = useAuth()
   const location = useLocation()
@@ -14,11 +15,8 @@ export default function EspaceEntreprise({ role }) {
   const [message, setMessage] = useState(null)
   const entreprise = utilisateur.entreprise
 
-  const titre = role === 'CHARGEUR' ? 'Espace chargeur' : 'Espace transporteur'
+  const titre = role === 'CHARGEUR' ? 'Tableau de bord chargeur' : 'Tableau de bord transporteur'
   const actionBloquee = role === 'CHARGEUR' ? 'publier une demande de transport' : 'envoyer une offre'
-  const prochainement = role === 'CHARGEUR'
-    ? ['Comparer et accepter les offres des transporteurs', 'Suivre vos missions', 'Évaluer le transporteur après livraison']
-    : ['Consulter les demandes compatibles avec vos camions', 'Proposer un prix', 'Suivre vos missions']
 
   async function resoumettre() {
     setErreur(null)
@@ -78,6 +76,9 @@ export default function EspaceEntreprise({ role }) {
         <Alerte type="succes" titre="Entreprise validée">Votre entreprise peut utiliser toutes les fonctions de la plateforme.</Alerte>
       )}
 
+      <Indicateurs role={role} />
+
+      <h2 className="titre-section">Profil</h2>
       <div className="cartes-2">
         <article className="carte">
           <h2>Mon entreprise</h2>
@@ -99,13 +100,6 @@ export default function EspaceEntreprise({ role }) {
 
       <div className="espace-haut"><PiecesJustificatives /></div>
 
-      <article className="carte carte-attenuee">
-        <h2>Bientôt disponible</h2>
-        <p className="note">Ces fonctions seront ajoutées dans les prochains lots :</p>
-        <ul>
-          {prochainement.map((f) => <li key={f}>{f}</li>)}
-        </ul>
-      </article>
     </section>
   )
 }
