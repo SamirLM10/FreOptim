@@ -3,7 +3,7 @@
 
 #   ... -Test : utilise la base de test (FRETOPTIM_DB_TEST_NAME) au lieu de la base principale.
 
-#   ... -SmtpEnPanne : mode e-mail SMTP vers un serveur injoignable (test « un échec d'e-mail ne bloque rien »).
+#   ... -SmtpEnPanne : mode e-mail SMTP vers un serveur injoignable (test : un echec d'e-mail ne bloque rien).
 
 param([switch]$Test, [switch]$SmtpEnPanne)
 
