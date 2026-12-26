@@ -35,3 +35,6 @@ e2e/resultats/
 
 # Archive de remise (creee par scripts/package.ps1)
 FretOptim.zip
+
+# Cahier des charges fourni par l enseignant : garde en local, non versionne
+docs/*.docx

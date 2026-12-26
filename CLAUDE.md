@@ -3,7 +3,7 @@
 Plateforme web B2B qui met en relation chargeurs et transporteurs routiers (mini-projet Jakarta EE, ENSIASD 2026–2027).
 
 ## Sources de vérité
-- Cahier des charges : `docs/FretOptim_Cahier_des_charges_et_Prompts_Claude_Code.docx`.
+- Cahier des charges : fourni par l'enseignant, gardé en local dans `docs/` (non versionné).
 - Décisions validées : `docs/DECISIONS.md`. En cas de conflit avec le cahier des charges, c'est `docs/DECISIONS.md` qui s'applique.
 - Si une information manque ou se contredit : signaler le point et demander une décision avant d'implémenter.
 

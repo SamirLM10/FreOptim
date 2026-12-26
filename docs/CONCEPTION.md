@@ -1,7 +1,7 @@
 # FretOptim – Conception détaillée V1
 
 > **Statut : proposition, en attente de validation.** Aucun code applicatif n'est écrit.
-> Sources : cahier des charges (`docs/FretOptim_Cahier_des_charges_et_Prompts_Claude_Code.docx`) et décisions D1 à D13 (`docs/DECISIONS.md`).
+> Sources : cahier des charges (fourni par l'enseignant, non versionné) et décisions D1 à D13 (`docs/DECISIONS.md`).
 > Les choix qui ne viennent **ni** du cahier **ni** de DECISIONS.md sont marqués **[H1]**, **[H2]**… : ce sont des **hypothèses à valider**. Elles sont toutes rassemblées à la section 10.
 
 ---

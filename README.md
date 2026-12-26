@@ -15,7 +15,7 @@ Mini-projet Jakarta EE – ENSIASD, filière IL, 2026–2027.
 ## Documentation
 | Fichier | Contenu |
 |---|---|
-| `docs/FretOptim_Cahier_des_charges_et_Prompts_Claude_Code.docx` | Cahier des charges (source de vérité) |
+| Cahier des charges | Fourni par l'enseignant (source de vérité), non versionné dans ce dépôt |
 | `docs/DECISIONS.md` | Décisions validées, choix techniques par lot, points **à confirmer** |
 | `docs/CONCEPTION.md` | Conception (cas d'utilisation, classes, modèle relationnel, séquences, API) |
 | `docs/AVANCEMENT.md` | Avancement lot par lot |
